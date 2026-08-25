@@ -1,4 +1,4 @@
-﻿server:
+server:
   port: 8080
   servlet:
     context-path: /api
@@ -126,7 +126,7 @@ resilience4j:
       mysql-retry:
         base-config: default
 
-# ========== 自定义：限流阈值 ==========
+# ========== 自定义：限流阈值 + AI 微服务 ==========
 mf:
   rate-limit:
     enabled: true
@@ -136,10 +136,22 @@ mf:
       - 0:0:0:0:0:0:0:1
     whitelist-path-prefix:
       - /actuator
+      - /api/actuator
       - /swagger-ui
       - /v3/api-docs
+      - /api/v3/api-docs
       - /files
+      - /api/files
       - /upload
+      - /api/upload
     login-fail-threshold: 5
     login-fail-window-seconds: 60
     login-lock-seconds: 600
+
+  ai:
+    enabled: true
+    base-url: http://127.0.0.1:5000
+    api-secret: makefriends-ai-secret-2026-rokbj
+    connect-timeout: 5000
+    read-timeout: 120000
+    retry-count: 1

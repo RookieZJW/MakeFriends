@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="dynamic-detail" v-loading="loading">
     <div class="mf-container">
       <div class="detail-wrap">
@@ -279,13 +279,13 @@ onMounted(() => {
     .username {
       font-size: 16px;
       font-weight: 700;
-      color: #2d2d3a;
+      color: #fff;
       cursor: pointer;
       &:hover { color: #ff4f8b; }
     }
     .time {
       font-size: 12px;
-      color: #aaa;
+      color: rgba(255,255,255,0.5);
     }
   }
 }
@@ -293,7 +293,7 @@ onMounted(() => {
 .content {
   font-size: 16px;
   line-height: 1.8;
-  color: #3a3a4a;
+  color: rgba(255,255,255,0.88);
   white-space: pre-wrap;
   word-break: break-word;
   margin-bottom: 16px;
@@ -378,7 +378,7 @@ onMounted(() => {
   gap: 10px;
   font-size: 18px;
   font-weight: 700;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 18px;
 
   .bar {
@@ -409,7 +409,7 @@ onMounted(() => {
 .empty-comment {
   text-align: center;
   padding: 30px 0;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
   font-size: 14px;
 }
 
@@ -429,7 +429,7 @@ onMounted(() => {
   gap: 4px;
   font-size: 16px;
   font-weight: 700;
-  color: #2d2d3a;
+  color: #fff;
 
   .reply-target-hint {
     font-size: 13px;

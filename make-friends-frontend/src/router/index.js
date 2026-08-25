@@ -15,6 +15,12 @@ const routes = [
     meta: { title: '注册' }
   },
   {
+    path: '/register/complete-profile',
+    name: 'CompleteProfile',
+    component: () => import('@/views/auth/CompleteProfileView.vue'),
+    meta: { title: '完善个人资料' }
+  },
+  {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     redirect: '/home',
@@ -97,7 +103,7 @@ const router = createRouter({
 
 // 全局前置守卫
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} · 搭伴` : '搭伴'
+  document.title = to.meta.title ? `${to.meta.title} · Meeture` : 'Meeture · Meet your future'
   const userStore = useUserStore()
   if (to.meta.requireAuth && !userStore.isLogin) {
     next({ path: '/login', query: { redirect: to.fullPath } })

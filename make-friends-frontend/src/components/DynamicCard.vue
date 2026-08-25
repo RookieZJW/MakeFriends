@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="dynamic-card mf-card">
     <div class="card-header">
       <el-avatar :size="46" :src="avatarUrl" @click="goUser" class="clickable" />
@@ -134,9 +134,11 @@ async function onCommand(cmd) {
 .dynamic-card {
   padding: 20px 22px;
   margin-bottom: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition: all 0.3s ease;
   &:hover {
-    box-shadow: 0 12px 28px rgba(168, 85, 247, 0.14);
+    box-shadow: 0 12px 32px rgba(168, 85, 247, 0.22);
   }
 }
 
@@ -148,8 +150,8 @@ async function onCommand(cmd) {
 
   .clickable {
     cursor: pointer;
-    border: 2px solid #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 2px solid rgba(139, 92, 246, 0.6);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   }
 
   .user-meta {
@@ -160,7 +162,7 @@ async function onCommand(cmd) {
     .username {
       font-size: 15px;
       font-weight: 600;
-      color: #2d2d3a;
+      color: #fff;
       cursor: pointer;
       &:hover {
         color: #ff4f8b;
@@ -168,7 +170,7 @@ async function onCommand(cmd) {
     }
     .time {
       font-size: 12px;
-      color: #aaa;
+      color: rgba(255,255,255,0.5);
     }
   }
 
@@ -176,11 +178,11 @@ async function onCommand(cmd) {
     cursor: pointer;
     padding: 6px;
     border-radius: 50%;
-    color: #aaa;
+    color: rgba(255,255,255,0.5);
     transition: all 0.25s;
     &:hover {
-      background: #f5f5f7;
-      color: #666;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
     }
   }
 }
@@ -188,7 +190,7 @@ async function onCommand(cmd) {
 .content {
   font-size: 15px;
   line-height: 1.7;
-  color: #3a3a4a;
+  color: rgba(255,255,255,0.88);
   white-space: pre-wrap;
   word-break: break-word;
   cursor: pointer;
@@ -230,7 +232,7 @@ async function onCommand(cmd) {
 
   .img-item {
     overflow: hidden;
-    background: #f5f5f7;
+    background: rgba(255,255,255,0.1);
     cursor: pointer;
     img {
       width: 100%;
@@ -249,7 +251,7 @@ async function onCommand(cmd) {
   align-items: center;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid #f3f3f7;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 
 .action-btn {
@@ -262,7 +264,7 @@ async function onCommand(cmd) {
   border-radius: 999px;
   cursor: pointer;
   font-size: 14px;
-  color: #7a7a8a;
+  color: rgba(255,255,255,0.65);
   transition: all 0.25s ease;
 
   .icon {
@@ -271,13 +273,13 @@ async function onCommand(cmd) {
   }
 
   &:hover {
-    background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 100%);
+    background: rgba(255,255,255,0.08);
     color: #ff4f8b;
   }
 
   &.active {
     color: #ff4f8b;
-    background: #fff0f5;
+    background: rgba(255,255,255,0.12);
     .icon {
       color: #ff4f8b;
     }

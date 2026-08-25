@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="publish-view">
     <div class="mf-container">
       <div class="publish-card mf-card">
@@ -168,7 +168,7 @@ async function onPublish() {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 6px;
 
   .bar {
@@ -182,7 +182,7 @@ async function onPublish() {
 .page-sub {
   margin: 0 0 28px;
   font-size: 14px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   padding-left: 16px;
 }
 
@@ -251,7 +251,7 @@ async function onPublish() {
   }
   .count {
     font-size: 11px;
-    color: #aaa;
+    color: rgba(255,255,255,0.5);
   }
 
   &:hover {
@@ -280,13 +280,13 @@ async function onPublish() {
     padding: 5px 14px;
     border-radius: 999px;
     background: #f5f5f7;
-    color: #7a7a8a;
+    color: rgba(255,255,255,0.65);
     font-size: 13px;
     cursor: pointer;
     transition: all 0.25s ease;
 
     &:hover {
-      background: #fff0f5;
+      background: rgba(255,255,255,0.08);
       color: #ff4f8b;
     }
 

@@ -4,7 +4,7 @@ import router from '@/router'
 
 const service = axios.create({
   baseURL: '/api',
-  timeout: 15000
+  timeout: 60000
 })
 
 // 请求拦截器：携带 token
@@ -13,6 +13,14 @@ service.interceptors.request.use(
     const token = localStorage.getItem('token')
     if (token) {
       config.headers['satoken'] = token
+    }
+    // AI 接口需要调 LLM，冷启动+重试需要更长时间
+    if (config.url && config.url.startsWith('/ai/')) {
+      config.timeout = 120000
+    }
+    // 上传文件也放宽
+    if (config.url && (config.url.startsWith('/upload') || config.url.startsWith('/files/'))) {
+      config.timeout = Math.max(config.timeout || 0, 120000)
     }
     return config
   },

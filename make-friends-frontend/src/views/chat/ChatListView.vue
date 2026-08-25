@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="chat-list-view">
     <div class="mf-container">
       <div class="chat-head">
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   font-size: 26px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 6px;
 
   .bar {
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
 .page-sub {
   margin: 0;
   font-size: 14px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   padding-left: 16px;
 }
 
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
   padding: 16px 24px;
   cursor: pointer;
   transition: background 0.2s ease;
-  border-bottom: 1px solid #f7f7fa;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.1);
   position: relative;
 
   &:last-child {
@@ -170,7 +170,10 @@ onBeforeUnmount(() => {
   }
 
   &:hover {
-    background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 100%);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.12) 100%);
+    .nickname { color: #fff; }
+    .time { color: rgba(255, 255, 255, 0.7); }
+    .last-msg { color: rgba(255, 255, 255, 0.85); }
     .del-btn {
       opacity: 1;
     }
@@ -183,8 +186,8 @@ onBeforeUnmount(() => {
     height: 32px;
     border-radius: 8px;
     border: none;
-    background: rgba(244, 63, 94, 0.08);
-    color: #f43f5e;
+    background: rgba(244, 63, 94, 0.15);
+    color: #fda4af;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -192,9 +195,10 @@ onBeforeUnmount(() => {
     transition: all 0.2s ease;
 
     &:hover {
-      background: #f43f5e;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
       color: #fff;
       transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
     }
   }
 }
@@ -211,7 +215,7 @@ onBeforeUnmount(() => {
     height: 12px;
     border-radius: 50%;
     background: #22c55e;
-    border: 2px solid #fff;
+    border: 2px solid rgba(15, 23, 42, 0.9);
   }
 }
 
@@ -229,11 +233,11 @@ onBeforeUnmount(() => {
   .nickname {
     font-size: 16px;
     font-weight: 600;
-    color: #2d2d3a;
+    color: #fff;
   }
   .time {
     font-size: 12px;
-    color: #aaa;
+    color: rgba(255,255,255,0.5);
   }
 }
 
@@ -244,7 +248,7 @@ onBeforeUnmount(() => {
 
   .last-msg {
     font-size: 13px;
-    color: #9a9aaa;
+    color: rgba(255,255,255,0.6);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -268,7 +272,7 @@ onBeforeUnmount(() => {
 .empty-state {
   text-align: center;
   padding: 60px 0;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
 
   .empty-emoji {
     font-size: 60px;

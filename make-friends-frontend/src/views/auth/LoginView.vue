@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="login-page">
     <!-- 装饰性浮动圆形 -->
     <div class="blob blob-1"></div>
@@ -9,9 +9,21 @@
     <!-- 登录卡片 -->
     <div class="login-card">
       <div class="brand">
-        <div class="brand-logo">♡</div>
-        <h1 class="brand-title gradient-text">搭伴</h1>
-        <p class="brand-sub">校园好搭伴，生活不孤单</p>
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="meetureLoginGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#06B6D4"/>
+                <stop offset="50%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#EC4899"/>
+              </linearGradient>
+            </defs>
+            <path d="M8 26 V11 L13.5 22 L18 11 L22.5 22 L28 11 V26" stroke="url(#meetureLoginGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6.5 30.2 C 12 25.8, 15 34.4, 20 30.2 C 24.5 26, 27.5 34.4, 31 30.2" stroke="url(#meetureLoginGrad)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <h1 class="brand-title gradient-text">Meeture</h1>
+        <p class="brand-sub">Meet your future · 遇见未来的相遇</p>
       </div>
 
       <el-form ref="formRef" :model="form" :rules="rules" size="large" @submit.prevent="onLogin">
@@ -58,7 +70,7 @@
       </div>
     </div>
 
-    <p class="copyright">© 2026 搭伴 · 校园好搭伴，生活不孤单</p>
+    <p class="copyright">© 2026 Meeture · Meet your future</p>
   </div>
 </template>
 
@@ -175,11 +187,16 @@ async function onLogin() {
   z-index: 2;
   width: 100%;
   max-width: 420px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(20px);
+  background: rgba(15, 23, 42, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  backdrop-filter: saturate(180%) blur(26px);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 24px;
   padding: 44px 40px 36px;
-  box-shadow: 0 24px 60px rgba(168, 85, 247, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 30px 80px -18px rgba(6,182,212,0.28),
+    0 18px 50px -14px rgba(139,92,246,0.30);
   animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -203,14 +220,21 @@ async function onLogin() {
     height: 64px;
     margin: 0 auto 12px;
     border-radius: 20px;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, rgba(6,182,212,0.22) 0%, rgba(139,92,246,0.24) 55%, rgba(236,72,153,0.22) 100%);
+    border: 1px solid rgba(148,163,184,0.12);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 34px;
     color: #fff;
-    box-shadow: 0 10px 24px rgba(255, 107, 157, 0.45);
-    animation: heartBeat 2.5s ease-in-out infinite;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.06),
+      0 12px 30px -10px rgba(6,182,212,0.45),
+      0 10px 24px -12px rgba(236,72,153,0.45);
+    animation: meeture-glow 2.5s ease-in-out infinite;
+  }
+  @keyframes meeture-glow {
+    0%,100% { filter: drop-shadow(0 4px 10px rgba(6,182,212,0.5)); transform: scale(1); }
+    50%     { filter: drop-shadow(0 6px 16px rgba(236,72,153,0.6)); transform: scale(1.03); }
   }
 
   .brand-title {
@@ -218,11 +242,14 @@ async function onLogin() {
     font-weight: 800;
     letter-spacing: 0.5px;
     margin: 0 0 6px;
+    font-family: var(--meeture-font-display);
+    /* 已经用 gradient-text (全局 Meeture 渐变)，再加一点 shadow 增强对比 */
+    text-shadow: 0 4px 30px rgba(139,92,246,0.28);
   }
 
   .brand-sub {
     font-size: 14px;
-    color: #9a9aaa;
+    color: #94A3B8;
     margin: 0;
   }
 }
@@ -235,10 +262,10 @@ async function onLogin() {
   font-size: 13px;
 
   .forget {
-    color: #a855f7;
+    color: #22D3EE;
     cursor: pointer;
     &:hover {
-      color: #9333ea;
+      color: #67E8F9;
       text-decoration: underline;
     }
   }
@@ -299,7 +326,7 @@ async function onLogin() {
   }
   span {
     position: relative;
-    background: #fff;
+    background: rgba(22, 26, 52, 0.75);
     padding: 0 14px;
   }
 }

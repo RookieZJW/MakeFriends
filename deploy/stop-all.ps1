@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # 搭伴 (rokbj.me) - 一键停止所有服务
 # ============================================================
 # 使用方法：
@@ -21,7 +21,7 @@ Write-Host ""
 # ============================================================
 # 1. Cloudflare Tunnel
 # ============================================================
-Write-Host "[1/4] 停止 Cloudflare Tunnel..." -ForegroundColor Cyan
+Write-Host "[1/5] 停止 Cloudflare Tunnel..." -ForegroundColor Cyan
 
 $cfProcs = Get-Process cloudflared -ErrorAction SilentlyContinue
 if (-not $cfProcs) {
@@ -47,7 +47,7 @@ if (-not $cfProcs) {
 # 2. Nginx
 # ============================================================
 Write-Host ""
-Write-Host "[2/4] 停止 Nginx..." -ForegroundColor Cyan
+Write-Host "[2/5] 停止 Nginx..." -ForegroundColor Cyan
 
 $nginxDir = "D:\nginx"
 $nginxProcs = Get-Process nginx -ErrorAction SilentlyContinue
@@ -83,7 +83,7 @@ if (-not $nginxProcs) {
 # 3. 后端 Spring Boot (java.exe，端口 8080)
 # ============================================================
 Write-Host ""
-Write-Host "[3/4] 停止后端 Spring Boot (端口 8080)..." -ForegroundColor Cyan
+Write-Host "[3/5] 停止后端 Spring Boot (端口 8080)..." -ForegroundColor Cyan
 
 $port8080 = Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue
 if (-not $port8080) {
@@ -116,7 +116,7 @@ if (-not $port8080) {
 # 4. Redis（可选，默认不停止，因为 Redis 轻量）
 # ============================================================
 Write-Host ""
-Write-Host "[4/4] Redis（默认保持运行）" -ForegroundColor Cyan
+Write-Host "[5/5] Redis（默认保持运行）" -ForegroundColor Cyan
 
 $redisProc = Get-Process redis-server -ErrorAction SilentlyContinue
 if (-not $redisProc) {

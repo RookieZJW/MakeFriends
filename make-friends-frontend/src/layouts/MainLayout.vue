@@ -1,11 +1,27 @@
-<template>
+﻿<template>
   <div class="main-layout">
     <!-- 顶部导航栏（毛玻璃）-->
     <header class="navbar">
       <div class="nav-inner">
         <div class="logo" @click="router.push('/home')">
-          <span class="logo-mark">搭</span>
-          <span class="logo-text">搭伴</span>
+          <!-- Meeture 波形 Logo: M + 连接波(同频相遇) -->
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="meetureLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#06B6D4"/>
+                  <stop offset="50%" stop-color="#8B5CF6"/>
+                  <stop offset="100%" stop-color="#EC4899"/>
+                </linearGradient>
+              </defs>
+              <rect x="1.5" y="1.5" width="33" height="33" rx="10" fill="url(#meetureLogoGrad)" opacity="0.18"/>
+              <path d="M8 26 V11 L13.5 22 L18 11 L22.5 22 L28 11 V26" stroke="url(#meetureLogoGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.5 30.2 C 12 25.8, 15 34.4, 20 30.2 C 24.5 26, 27.5 34.4, 31 30.2" stroke="url(#meetureLogoGrad)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            </svg>
+          </span>
+          <span class="logo-text">
+            <span class="lt">M</span><span class="lt">e</span><span class="lt">e</span><span class="lt">t</span><span class="lt">u</span><span class="lt">r</span><span class="lt">e</span>
+          </span>
         </div>
 
         <nav class="menu">
@@ -143,11 +159,15 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(91, 141, 239, 0.08);
-  transition: box-shadow 0.3s ease;
+  background: rgba(11, 16, 32, 0.58);
+  backdrop-filter: saturate(180%) blur(26px);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  border-bottom: 1px solid rgba(148,163,184,0.08);
+  transition: box-shadow 0.35s var(--meeture-ease), background-color 0.35s var(--meeture-ease);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 10px 30px -14px rgba(6,182,212,0.22),
+    0 4px 16px -10px rgba(236,72,153,0.18);
 }
 
 .nav-inner {
@@ -164,35 +184,56 @@ onMounted(() => {
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 0.32s var(--meeture-ease);
+  &:hover { transform: translateX(2px) scale(1.015); }
 
   .logo-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #5B8DEF 0%, #FFB5C5 100%);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 800;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(91, 141, 239, 0.3);
-    transition: transform 0.2s ease;
+    filter: drop-shadow(0 6px 16px rgba(6,182,212,0.32));
+    animation: meeture-logo-pulse 4.4s ease-in-out infinite;
   }
 
-  &:hover .logo-mark {
-    transform: scale(1.06) rotate(-3deg);
-  }
+  &:hover .logo-mark { animation-play-state: paused; }
 
   .logo-text {
-    font-size: 18px;
-    font-weight: 800;
-    color: #2F3443;
-    letter-spacing: 1px;
+    font-family: var(--meeture-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+
+    .lt {
+      background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 35%, #8B5CF6 70%, #EC4899 100%);
+      background-size: 300% 300%;
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      animation: meeture-shimmer 6s ease-in-out infinite;
+    }
+    .lt:nth-child(2) { animation-delay: -0.2s; }
+    .lt:nth-child(3) { animation-delay: -0.4s; }
+    .lt:nth-child(4) { animation-delay: -0.6s; }
+    .lt:nth-child(5) { animation-delay: -0.8s; }
+    .lt:nth-child(6) { animation-delay: -1.0s; }
+    .lt:nth-child(7) { animation-delay: -1.2s; }
   }
+}
+
+@keyframes meeture-logo-pulse {
+  0%, 100% { filter: drop-shadow(0 6px 16px rgba(6,182,212,0.32)); }
+  50%      { filter: drop-shadow(0 6px 22px rgba(236,72,153,0.46)); }
+}
+
+@keyframes meeture-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
 
 /* ===== 菜单 ===== */
@@ -200,7 +241,12 @@ onMounted(() => {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--meeture-border);
+  border-radius: 16px;
 }
 
 .menu-item {
@@ -208,37 +254,39 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 8px 14px;
+  border-radius: 11px;
   font-size: 14px;
   font-weight: 500;
-  color: #6B7280;
+  color: var(--meeture-text-2);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.28s var(--meeture-ease);
 
-  .el-icon {
-    font-size: 17px;
-  }
+  .el-icon { font-size: 17px; }
 
   &:hover {
-    color: #2F3443;
-    background: rgba(91, 141, 239, 0.06);
+    background: rgba(6,182,212,0.10);
+    color: #67E8F9;
+    transform: translateY(-1px);
   }
 
   &.active {
-    color: #5B8DEF;
+    color: #F1F5F9;
     font-weight: 600;
-    background: transparent;
+    background: linear-gradient(135deg, rgba(6,182,212,0.22) 0%, rgba(139,92,246,0.22) 60%, rgba(236,72,153,0.20) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 14px -4px rgba(6,182,212,0.28);
 
     &::after {
       content: '';
       position: absolute;
-      bottom: 2px;
-      left: 16px;
-      right: 16px;
-      height: 2px;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 2.5px;
       border-radius: 2px;
-      background: linear-gradient(90deg, #5B8DEF, #FFB5C5);
+      background: var(--meeture-gradient);
+      box-shadow: 0 0 10px rgba(139,92,246,0.6);
     }
   }
 
@@ -256,7 +304,7 @@ onMounted(() => {
     line-height: 16px;
     text-align: center;
     font-weight: 700;
-    border: 1.5px solid #fff;
+    border: 1.5px solid rgba(255,255,255,0.2);
   }
 }
 
@@ -272,23 +320,30 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 7px 16px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #5B8DEF 0%, #7FA6F5 100%);
+  background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 40%, #8B5CF6 75%, #EC4899 100%);
+  background-size: 200% 200%;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   border: none;
-  box-shadow: 0 4px 12px rgba(91, 141, 239, 0.28);
-  transition: all 0.2s ease;
+  box-shadow: 0 8px 22px -8px rgba(6,182,212,0.48), 0 6px 18px -6px rgba(236,72,153,0.32);
+  transition: all 0.32s var(--meeture-ease);
+  animation: pub-btn-pan 8s ease-in-out infinite;
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(91, 141, 239, 0.38);
+    box-shadow: 0 10px 26px -10px rgba(6,182,212,0.58), 0 8px 22px -8px rgba(236,72,153,0.42);
   }
 
   .el-icon { font-size: 15px; }
+}
+
+@keyframes pub-btn-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
 
 .avatar-wrap {
@@ -301,13 +356,13 @@ onMounted(() => {
   transition: background 0.2s;
 
   &:hover {
-    background: rgba(91, 141, 239, 0.06);
+    background: rgba(6,182,212,0.10);
   }
 
   .nick {
     font-size: 13px;
     font-weight: 600;
-    color: #3a3a4a;
+    color: var(--meeture-text-1);
     max-width: 80px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -316,7 +371,7 @@ onMounted(() => {
 
   .caret {
     font-size: 12px;
-    color: #aaa;
+    color: var(--meeture-text-3);
   }
 }
 

@@ -8,6 +8,7 @@ import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DuplicateKeyException;
@@ -58,6 +59,13 @@ public class GlobalExceptionHandler {
         return Result.fail(400, e.getMessage());
     }
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+    public Result<Void> handle404(NoResourceFoundException e) {
+        log.warn("404资源不存在: {} {}", e.getHttpMethod(), e.getResourcePath());
+        return Result.fail(404, "请求的资源不存在");
+    }
+
     @ExceptionHandler(DuplicateKeyException.class)
     public Result<Void> handleDuplicateKeyException(DuplicateKeyException e) {
         log.warn("唯一键冲突（重复提交）: {}", e.getMessage());
@@ -92,12 +100,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public Result<Void> handleRuntimeException(RuntimeException e) {
         log.error("运行时异常: ", e);
-        return Result.fail(e.getMessage());
+        String detail = e.getClass().getSimpleName() + ": " + e.getMessage();
+        return Result.fail(500, "系统异常：" + detail);
     }
 
     @ExceptionHandler(Exception.class)
     public Result<Void> handleException(Exception e) {
         log.error("系统异常: ", e);
-        return Result.fail("系统异常，请稍后重试");
+        String detail = e.getClass().getSimpleName() + ": " + e.getMessage();
+        Throwable cause = e.getCause();
+        while (cause != null) {
+            detail += " | caused by " + cause.getClass().getSimpleName() + ": " + cause.getMessage();
+            cause = cause.getCause();
+            if (detail.length() > 500) break;
+        }
+        return Result.fail(500, "系统异常：" + detail);
     }
 }

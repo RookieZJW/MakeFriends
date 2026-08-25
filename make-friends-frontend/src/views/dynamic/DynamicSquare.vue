@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="dynamic-square">
     <div class="mf-container">
       <div class="square-head">
@@ -143,7 +143,7 @@ onMounted(() => {
   gap: 10px;
   font-size: 26px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 6px;
 
   .bar {
@@ -157,7 +157,7 @@ onMounted(() => {
 .page-sub {
   margin: 0;
   font-size: 14px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   padding-left: 16px;
 }
 
@@ -175,14 +175,14 @@ onMounted(() => {
     border: none;
     border-radius: 999px;
     background: transparent;
-    color: #7a7a8a;
+    color: rgba(255,255,255,0.65);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.25s ease;
 
     &:hover {
-      background: #fff0f5;
+      background: rgba(255,255,255,0.08);
       color: #ff4f8b;
     }
 
@@ -201,14 +201,14 @@ onMounted(() => {
 .loading-tip {
   text-align: center;
   padding: 20px;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
   font-size: 13px;
 }
 
 .empty-state {
   text-align: center;
   padding: 60px 0;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
 
   .empty-emoji {
     font-size: 56px;

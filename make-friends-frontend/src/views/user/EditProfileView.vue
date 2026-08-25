@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="edit-profile-view">
     <div class="mf-container">
       <div class="edit-card mf-card">
@@ -41,10 +41,12 @@
               value-format="YYYY-MM-DD"
               style="width: 100%"
             />
-          </el-form-item>
-
-          <el-form-item label="年龄" prop="age">
-            <el-input-number v-model="form.age" :min="18" :max="99" />
+            <div class="age-display" v-if="autoAge !== null">
+              🎂 年龄：<b>{{ autoAge }}</b> 岁<span class="age-tip">（根据生日自动计算）</span>
+            </div>
+            <div class="age-display age-empty" v-else>
+              👶 选择生日后将自动计算年龄
+            </div>
           </el-form-item>
 
           <el-form-item label="身高(cm)" prop="height">
@@ -317,7 +319,6 @@ const form = reactive({
   nickname: '',
   gender: 2,
   birthday: '',
-  age: 18,
   height: 170,
   weight: 55,
   city: '',
@@ -335,6 +336,23 @@ const rules = {
 }
 
 const avatarUrl = computed(() => resolveAvatar(userStore.userInfo && userStore.userInfo.avatar, form.nickname))
+
+/* 根据生日（YYYY-MM-DD / Date）计算周岁，注意今年生日还没到要减一岁 */
+function calcAge(birthday) {
+  if (!birthday) return null
+  const b = (birthday instanceof Date) ? birthday : new Date(String(birthday).replace(/-/g, '/'))
+  if (isNaN(b.getTime())) return null
+  const t = new Date()
+  let age = t.getFullYear() - b.getFullYear()
+  const m = t.getMonth() - b.getMonth()
+  if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--
+  if (age < 0) return 0
+  if (age > 150) return null
+  return age
+}
+
+/* 年龄跟随生日自动计算，避免用户手动填导致与生日矛盾 */
+const autoAge = computed(() => calcAge(form.birthday))
 
 const occupationDictByCat = computed(() => {
   const map = new Map()
@@ -474,9 +492,12 @@ async function onSave() {
   try {
     const data = {
       ...form,
+      age: (autoAge.value !== null && autoAge.value !== undefined) ? autoAge.value : undefined,
       occupation: occupationList.value.join(','),
       hobbies: hobbyList.value.join(',')
     }
+    // 确保 age 不被 form 中的旧值（undefined 时才删除）干扰：无生日时不传 age
+    if (data.age === undefined) delete data.age
     await updateUser(data)
     const info = { ...(userStore.userInfo || {}), ...data }
     userStore.setUserInfo(info)
@@ -512,7 +533,6 @@ function fillForm() {
   form.nickname = info.nickname || ''
   form.gender = info.gender || 2
   form.birthday = info.birthday || ''
-  form.age = info.age || 18
   form.height = info.height || 170
   form.weight = info.weight || 55
   form.city = info.city || ''
@@ -663,7 +683,7 @@ onMounted(async () => {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 6px;
   .bar {
     width: 6px;
@@ -676,7 +696,7 @@ onMounted(async () => {
 .page-sub {
   margin: 0 0 28px;
   font-size: 14px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   padding-left: 16px;
 }
 
@@ -708,7 +728,7 @@ onMounted(async () => {
     }
     &:hover .avatar-mask { opacity: 1; }
   }
-  .avatar-tip { font-size: 12px; color: #aaa; }
+  .avatar-tip { font-size: 12px; color: rgba(255,255,255,0.5); }
 }
 
 /* ============== 紧凑选择区（主表单） ============== */
@@ -740,7 +760,7 @@ onMounted(async () => {
   gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff;
+  background: rgba(22, 26, 52, 0.75);
   color: #7e22ce;
   font-size: 13px;
   font-weight: 500;
@@ -769,7 +789,7 @@ onMounted(async () => {
   background: #fafafa;
   border-radius: 10px;
   font-size: 13px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   border: 1px dashed #e5e7eb;
 }
 
@@ -800,6 +820,22 @@ onMounted(async () => {
   }
 }
 
+.age-display {
+  margin-top: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 30%, #FCE7F3 100%);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #78350F;
+  b { color: #B45309; font-size: 14px; margin: 0 2px; }
+  .age-tip { color: #92400E; font-size: 11.5px; opacity: 0.8; margin-left: 6px; }
+}
+.age-display.age-empty {
+  background: #F9FAFB;
+  color: #9CA3AF;
+  border: 1px dashed #E5E7EB;
+}
+
 .loader-inline {
   width: 14px; height: 14px;
   border: 2px solid rgba(168, 85, 247, 0.2);
@@ -824,7 +860,7 @@ onMounted(async () => {
   :deep(.el-dialog__title) {
     font-size: 17px;
     font-weight: 700;
-    color: #2d2d3a;
+    color: #fff;
   }
   :deep(.el-dialog__body) {
     padding: 16px 24px 10px;
@@ -868,7 +904,7 @@ onMounted(async () => {
   }
   .bar-hint {
     font-size: 12px;
-    color: #9a9aaa;
+    color: rgba(255,255,255,0.6);
   }
 }
 
@@ -924,7 +960,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 6px 11px;
-  background: #fff;
+  background: rgba(22, 26, 52, 0.75);
   border: 1px solid #e5e7eb;
   border-radius: 999px;
   font-size: 12.5px;
@@ -995,7 +1031,7 @@ onMounted(async () => {
 .no-result {
   text-align: center;
   padding: 30px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   font-size: 13px;
 }
 

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="user-detail-view" v-loading="loading">
     <!-- 封面 + 头像 -->
     <div class="profile-header">
@@ -179,7 +179,7 @@ onMounted(() => {
     border: 5px solid #fff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     flex-shrink: 0;
-    background: #fff;
+    background: rgba(22, 26, 52, 0.75);
   }
 }
 
@@ -196,7 +196,7 @@ onMounted(() => {
     .nickname {
       font-size: 24px;
       font-weight: 800;
-      color: #2d2d3a;
+      color: #fff;
       margin: 0;
     }
     .gender-tag, .age-tag {
@@ -223,7 +223,7 @@ onMounted(() => {
     flex-wrap: wrap;
     gap: 16px;
     font-size: 13px;
-    color: #8a8a9a;
+    color: rgba(255,255,255,0.55);
     span {
       display: inline-flex;
       align-items: center;
@@ -253,7 +253,7 @@ onMounted(() => {
   .block-title {
     font-size: 16px;
     font-weight: 700;
-    color: #2d2d3a;
+    color: #fff;
     margin: 0 0 14px;
   }
 }
@@ -282,7 +282,7 @@ onMounted(() => {
     gap: 10px;
     font-size: 20px;
     font-weight: 800;
-    color: #2d2d3a;
+    color: #fff;
     margin: 0;
     .bar {
       width: 5px;
@@ -296,7 +296,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 50px 0;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
   .empty-emoji {
     font-size: 56px;
     margin-bottom: 12px;

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="match-view">
     <div class="mf-container">
       <div class="match-header">
@@ -177,7 +177,7 @@ onActivated(() => {
   gap: 10px;
   font-size: 26px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0 0 6px;
 
   .bar {
@@ -191,7 +191,7 @@ onActivated(() => {
 .page-sub {
   margin: 0;
   font-size: 14px;
-  color: #9a9aaa;
+  color: rgba(255,255,255,0.6);
   padding-left: 16px;
 }
 
@@ -207,7 +207,7 @@ onActivated(() => {
     padding: 9px 22px;
     border: none;
     border-radius: 999px;
-    background: #fff;
+    background: rgba(22, 26, 52, 0.75);
     color: #6a6a7a;
     font-size: 14px;
     font-weight: 600;
@@ -303,7 +303,7 @@ onActivated(() => {
     .nickname {
       font-size: 16px;
       font-weight: 700;
-      color: #2d2d3a;
+      color: #fff;
     }
     .age {
       font-size: 12px;
@@ -314,14 +314,14 @@ onActivated(() => {
 
   .meta {
     font-size: 13px;
-    color: #9a9aaa;
+    color: rgba(255,255,255,0.6);
     margin-bottom: 6px;
   }
 
   .sig {
     margin: 0;
     font-size: 13px;
-    color: #7a7a8a;
+    color: rgba(255,255,255,0.65);
     line-height: 1.5;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -372,7 +372,7 @@ onActivated(() => {
   grid-column: 1 / -1;
   text-align: center;
   padding: 60px 0;
-  color: #aaa;
+  color: rgba(255,255,255,0.5);
 
   .empty-emoji {
     font-size: 60px;

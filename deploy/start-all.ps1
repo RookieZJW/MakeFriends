@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # 搭伴 (rokbj.me) - 一键启动所有服务
 # ============================================================
 # 使用方法：
@@ -6,7 +6,7 @@
 #   2. cd 到 deploy 目录
 #   3. 执行：.\start-all.ps1
 #
-# 启动顺序：Redis → MySQL → 后端 → Nginx → Cloudflare Tunnel
+# 启动顺序：Redis → MySQL → Python AI → 后端 → Nginx → Cloudflare Tunnel
 # ============================================================
 
 $ErrorActionPreference = "Continue"
@@ -33,7 +33,7 @@ Write-Host ""
 # ============================================================
 # 1. Redis
 # ============================================================
-Write-Host "[1/5] 启动 Redis..." -ForegroundColor Yellow
+Write-Host "[1/6] 启动 Redis..." -ForegroundColor Yellow
 
 $redisRunning = Get-Process redis-server -ErrorAction SilentlyContinue
 if ($redisRunning) {
@@ -60,7 +60,7 @@ if ($redisRunning) {
 # 2. MySQL
 # ============================================================
 Write-Host ""
-Write-Host "[2/5] 检查 MySQL..." -ForegroundColor Yellow
+Write-Host "[2/6] 检查 MySQL..." -ForegroundColor Yellow
 
 $mysqlService = Get-Service | Where-Object { $_.Name -like "*mysql*" -or $_.DisplayName -like "*mysql*" } | Select-Object -First 1
 
@@ -91,7 +91,7 @@ if (-not $mysqlService) {
 # 3. 后端 Spring Boot
 # ============================================================
 Write-Host ""
-Write-Host "[3/5] 启动后端 Spring Boot (端口 8080)..." -ForegroundColor Yellow
+Write-Host "[4/7] 启动后端 Spring Boot (端口 8080) (端口 8080)..." -ForegroundColor Yellow
 
 # 检查 8080 端口是否被占用
 $port8080 = Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue
@@ -139,7 +139,7 @@ if ($port8080) {
 # 4. Nginx
 # ============================================================
 Write-Host ""
-Write-Host "[4/5] 启动 Nginx (端口 80)..." -ForegroundColor Yellow
+Write-Host "[5/7] 启动 Nginx (端口 80) (端口 80)..." -ForegroundColor Yellow
 
 $port80 = Get-NetTCPConnection -LocalPort 80 -State Listen -ErrorAction SilentlyContinue
 $nginxProc = Get-Process nginx -ErrorAction SilentlyContinue
@@ -180,7 +180,7 @@ if ($nginxProc -and $port80) {
 # 5. Cloudflare Tunnel
 # ============================================================
 Write-Host ""
-Write-Host "[5/5] 启动 Cloudflare Tunnel ($TUNNEL_NAME)..." -ForegroundColor Yellow
+Write-Host "[6/7] 启动 Cloudflare Tunnel ($TUNNEL_NAME)..." -ForegroundColor Yellow
 
 $cfProc = Get-Process cloudflared -ErrorAction SilentlyContinue
 if ($cfProc) {

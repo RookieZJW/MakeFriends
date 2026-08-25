@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="profile-view" v-loading="loading">
     <!-- ============ Hero Section ============ -->
     <section class="hero">
@@ -290,15 +290,26 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .profile-view {
   padding-bottom: 40px;
-  background: #F7F9FC;
+  background: transparent;
 }
 
 /* ============ Hero ============ */
 .hero {
   position: relative;
+  position: relative;
   overflow: hidden;
   padding: 0;
   margin-bottom: 28px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 60px;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 28, 0.9) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
 }
 
 .hero-bg {
@@ -388,9 +399,9 @@ onMounted(async () => {
 }
 
 .avatar {
-  border: 4px solid #fff;
-  box-shadow: 0 12px 32px rgba(168, 85, 247, 0.35);
-  background: #fff;
+  border: 4px solid rgba(139, 92, 246, 0.5);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.45);
+  background: rgba(22, 26, 52, 0.75);
   transition: transform 0.3s ease;
   &:hover { transform: scale(1.03); }
 }
@@ -400,7 +411,7 @@ onMounted(async () => {
   bottom: 4px; right: 4px;
   width: 24px; height: 24px;
   border-radius: 50%;
-  background: #fff;
+  background: rgba(22, 26, 52, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -508,7 +519,7 @@ onMounted(async () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &.btn-primary {
-    background: #fff;
+    background: rgba(22, 26, 52, 0.75);
     color: #a855f7;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     &:hover {
@@ -537,14 +548,16 @@ onMounted(async () => {
 }
 
 .stat-card {
-  background: #fff;
+  background: rgba(22, 26, 52, 0.82);
   border-radius: 16px;
   padding: 20px 18px;
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 2px 12px rgba(91, 141, 239, 0.06);
-  border: 1px solid rgba(91, 141, 239, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -560,7 +573,7 @@ onMounted(async () => {
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(91, 141, 239, 0.12);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -581,27 +594,29 @@ onMounted(async () => {
 .stat-value {
   font-size: 24px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   line-height: 1.1;
 }
 
 .stat-label {
   margin-top: 2px;
   font-size: 12.5px;
-  color: #8a8a9a;
+  color: rgba(255, 255, 255, 0.7);
   font-weight: 500;
 }
 
 /* ============ Status Panel ============ */
 .status-panel {
-  background: #fff;
+  background: rgba(22, 26, 52, 0.82);
   border-radius: 16px;
   padding: 16px 22px;
   display: flex;
   align-items: center;
   gap: 18px;
-  box-shadow: 0 2px 12px rgba(91, 141, 239, 0.06);
-  border: 1px solid rgba(91, 141, 239, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   margin-bottom: 32px;
 }
 
@@ -643,17 +658,21 @@ onMounted(async () => {
 .status-title {
   font-size: 15px;
   font-weight: 700;
-  color: #2d2d3a;
+  color: #fff;
 }
 
 .status-desc {
   font-size: 12.5px;
-  color: #8a8a9a;
+  color: rgba(255, 255, 255, 0.7);
   margin-top: 2px;
 }
 
 /* ============ Dynamics Section ============ */
 .dynamics-section { margin-top: 8px; }
+
+.dmf-container {
+  background: transparent;
+}
 
 .section-head {
   display: flex;
@@ -678,7 +697,7 @@ onMounted(async () => {
 .section-title {
   font-size: 20px;
   font-weight: 800;
-  color: #2d2d3a;
+  color: #fff;
   margin: 0;
 }
 
@@ -706,7 +725,7 @@ onMounted(async () => {
   transition: all 0.2s;
   text-decoration: none;
   &:hover {
-    color: #9333ea;
+    color: #c4b5fd;
     gap: 7px;
   }
   .el-icon { font-size: 14px; }
@@ -725,7 +744,7 @@ onMounted(async () => {
 
   .empty-text {
     margin: 16px 0 20px;
-    color: #8a8a9a;
+    color: rgba(255, 255, 255, 0.7);
     font-size: 14px;
   }
 }
@@ -743,7 +762,7 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(255, 107, 157, 0.2) 100%);
 }
 
 .empty-emoji {
