@@ -37,6 +37,11 @@ public class UserVO {
     private String hobbies;
 
     /**
+     * 聊天界面主题 ID：仅返回给用户自己，用于登录后恢复皮肤
+     */
+    private String chatTheme;
+
+    /**
      * 对外展示的在线状态：隐身时返回 false
      */
     private Boolean online;

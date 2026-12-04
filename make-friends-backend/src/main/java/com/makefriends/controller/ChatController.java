@@ -36,7 +36,7 @@ public class ChatController {
         return Result.ok(chatService.getSessions());
     }
 
-    @GetMapping("/messages/{sessionId}")
+    @GetMapping("/messages/{sessionId:\\d+}")
     public Result<IPage<ChatMessage>> getMessages(
             @PathVariable Long sessionId,
             @RequestParam(defaultValue = "1") int page,
@@ -49,7 +49,7 @@ public class ChatController {
         return Result.ok(chatService.sendMessage(dto));
     }
 
-    @PutMapping("/read/{sessionId}")
+    @PutMapping("/read/{sessionId:\\d+}")
     public Result<Void> markAsRead(@PathVariable Long sessionId) {
         chatService.markAsRead(sessionId);
         return Result.ok();
@@ -63,12 +63,12 @@ public class ChatController {
         return Result.ok(result);
     }
 
-    @PostMapping("/session/{userId}")
+    @PostMapping("/session/{userId:\\d+}")
     public Result<ChatSessionVO> getOrCreateSession(@PathVariable Long userId) {
         return Result.ok(chatService.getOrCreateSession(userId));
     }
 
-    @DeleteMapping("/session/{sessionId}")
+    @DeleteMapping("/session/{sessionId:\\d+}")
     public Result<Void> deleteSession(@PathVariable Long sessionId) {
         chatService.deleteSession(sessionId);
         return Result.ok();

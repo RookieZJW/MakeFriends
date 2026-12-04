@@ -36,6 +36,9 @@
             <span>消息</span>
             <span class="badge" v-if="unread > 0">{{ unread > 99 ? '99+' : unread }}</span>
           </router-link>
+          <router-link to="/ai-chat" class="menu-item" :class="{ active: isActive('/ai-chat') }">
+            <el-icon><MagicStick /></el-icon><span>AI伙伴</span>
+          </router-link>
           <router-link to="/match" class="menu-item" :class="{ active: isActive('/match') }">
             <el-icon><Connection /></el-icon><span>匹配</span>
           </router-link>
@@ -85,7 +88,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   House, PictureRounded, ChatDotRound, Connection, User,
-  ArrowDown, Edit, SwitchButton, Plus
+  ArrowDown, Edit, SwitchButton, Plus, MagicStick
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { resolveAvatar } from '@/utils/format'
@@ -101,6 +104,7 @@ const avatarUrl = computed(() => resolveAvatar(userStore.userInfo && userStore.u
 
 function isActive(path) {
   if (path === '/home') return route.path === '/home' || route.path === '/'
+  if (path === '/ai-chat') return route.path === '/ai-chat'
   return route.path.startsWith(path)
 }
 

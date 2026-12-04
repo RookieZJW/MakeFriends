@@ -21,7 +21,7 @@ public class LikeController {
         this.likeService = likeService;
     }
 
-    @PostMapping("/toggle/{dynamicId}")
+    @PostMapping("/toggle/{dynamicId:\\d+}")
     public Result<Map<String, Object>> toggleLike(@PathVariable Long dynamicId) {
         boolean liked = likeService.toggleLike(dynamicId);
         Map<String, Object> result = new HashMap<>();
@@ -29,7 +29,7 @@ public class LikeController {
         return Result.ok(result);
     }
 
-    @GetMapping("/check/{dynamicId}")
+    @GetMapping("/check/{dynamicId:\\d+}")
     public Result<Map<String, Boolean>> checkLiked(@PathVariable Long dynamicId) {
         boolean liked = likeService.checkLiked(dynamicId);
         Map<String, Boolean> result = new HashMap<>();

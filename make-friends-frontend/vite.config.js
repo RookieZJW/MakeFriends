@@ -19,6 +19,11 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true
       },
+      '/ai-chat-api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/ai-chat-api/, '')
+      },
       '/ws': {
         target: 'ws://localhost:8080',
         ws: true,

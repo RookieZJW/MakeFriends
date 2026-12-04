@@ -71,3 +71,12 @@ export function setOnlineStatus(status) {
     params: { status }
   })
 }
+
+// 保存聊天主题皮肤（登录后自动恢复）
+export function updateChatTheme(themeId) {
+  return request({
+    url: '/user/chat-theme',
+    method: 'put',
+    params: { themeId }
+  })
+}

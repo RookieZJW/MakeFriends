@@ -1,87 +1,11 @@
 <template>
-  <div class="chat-room">
-    <!-- ============ 左侧装饰栏 ============ -->
-    <aside class="side-pane side-pane--left glass-card" aria-hidden="false">
-      <!-- 星点装饰（留在外层，不被滚动容器裁剪） -->
-      <span class="sparkle sparkle--1"></span>
-      <span class="sparkle sparkle--2"></span>
-      <span class="sparkle sparkle--3"></span>
-      <!-- 浮动装饰气泡（留外层） -->
-      <div class="pane-decor pane-decor--bubble"></div>
-      <div class="pane-decor pane-decor--bubble2"></div>
-      <div class="pane-decor pane-decor--bubble3"></div>
-
-      <div class="side-pane__scroll">
-      <!-- 重叠头像 + 连接光晕 -->
-      <div class="pane-avatar-stack">
-        <div class="avatar-glow"></div>
-        <el-avatar :size="54" :src="resolveAvatar(peer.avatar, peer.nickname)" class="pane-peer" />
-        <el-avatar :size="40" :src="resolveAvatar(userStore.userInfo && userStore.userInfo.avatar, userStore.nickname)" class="pane-me" />
-        <div class="avatar-link-dot">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="pane-divider"></div>
-
-      <!-- 心情卡 -->
-      <div class="pane-mood-card">
-        <div class="pane-mood-emoji">{{ peerMoodEmoji }}</div>
-        <div class="pane-mood-title">{{ peer.online ? '对方在线中' : '对方暂时离线' }}</div>
-        <div class="pane-mood-desc">
-          {{ peer.online ? '消息会被立即送达，尽情聊吧 ✨' : '留言后 TA 登录即可看到～' }}
-        </div>
-      </div>
-
-      <!-- 聊天热度条 -->
-      <div class="heat-card">
-        <div class="heat-head">
-          <span class="heat-title">🔥 聊天热度</span>
-          <span class="heat-val">{{ heatPercent }}%</span>
-        </div>
-        <div class="heat-bar"><div class="heat-bar__fill" :style="{ width: heatPercent + '%' }"></div></div>
-        <div class="heat-sub">今日互动 {{ messages.length }} 条消息，继续保持～</div>
-      </div>
-
-      <div class="pane-divider"></div>
-
-      <!-- 共同兴趣标签 -->
-      <div class="tags-card">
-        <div class="tags-title">💕 你们的共同点</div>
-        <div class="tags-wrap" v-if="commonTags.length">
-          <span
-            v-for="(t, i) in commonTags"
-            :key="t.name"
-            class="tag-chip"
-            :class="'tag-chip--' + (i % 4)"
-          >{{ t.emoji }} {{ t.name }}</span>
-        </div>
-        <div class="tags-empty" v-else>暂无共同爱好，快去发现彼此吧～</div>
-      </div>
-
-      <!-- 聊天小贴士 -->
-      <div class="pane-tips">
-        <div class="tips-title">💡 聊天小贴士</div>
-        <div class="pane-tip" v-for="t in chatTips" :key="t">
-          <span class="pane-tip-dot"></span>{{ t }}
-        </div>
-      </div>
-
-      <div class="pane-divider"></div>
-
-      <!-- 浪漫语录轮播 -->
-      <div class="quote-card">
-        <div class="quote-mark">“</div>
-        <div class="quote-text" :key="quoteIdx">{{ currentQuote }}</div>
-        <div class="quote-author">— 每日一句 —</div>
-      </div>
-      </div><!-- /side-pane__scroll -->
-    </aside>
+  <div class="chat-room" :class="{ 'chat-room--blank': !hasSession }" ref="chatRootEl">
+    <!-- ============ 左侧会话列表（微信电脑版样式） ============ -->
+    <ChatSessionList :active-id="sessionId" />
 
     <!-- ============ 中间主聊天区 ============ -->
     <main class="chat-main glass-card">
+      <template v-if="hasSession">
       <!-- 顶部对方信息栏 -->
       <header class="room-header">
         <div class="header-inner">
@@ -198,10 +122,25 @@
           <el-icon><Promotion /></el-icon>
         </button>
       </footer>
+      </template>
+
+      <!-- 未选择会话时的空状态 -->
+      <div v-else class="chat-blank">
+        <div class="chat-blank__glow"></div>
+        <div class="chat-blank__emoji">💬</div>
+        <p class="chat-blank__title">选择一个会话开始聊天</p>
+        <p class="chat-blank__sub">从左侧列表点开一个会话，或去发现新的心动对象</p>
+        <div class="chat-blank__actions">
+          <button class="chat-blank__btn" @click="$router.push('/home')">去发现</button>
+          <button class="chat-blank__btn chat-blank__btn--ghost" @click.stop="toggleThemePanel($event)">
+            🎨 聊天主题
+          </button>
+        </div>
+      </div>
     </main>
 
     <!-- ============ 右侧装饰栏 ============ -->
-    <aside class="side-pane side-pane--right glass-card">
+    <aside v-if="hasSession" class="side-pane side-pane--right glass-card">
       <!-- 星点装饰（留外层） -->
       <span class="sparkle sparkle--r1"></span>
       <span class="sparkle sparkle--r2"></span>
@@ -494,10 +433,11 @@ import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount, watch } 
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, More, Picture, Promotion, ChatDotRound, Connection, Check, RefreshLeft, DocumentCopy, Brush, Operation } from '@element-plus/icons-vue'
 import { getMessages, sendMessage, markRead, getChatList, getUnreadCount } from '@/api/chat'
-import { getUserById } from '@/api/user'
+import { getUserById, updateChatTheme } from '@/api/user'
 import { uploadImage } from '@/api/dynamic'
 import { resolveAvatar, resolveImage, formatRelativeTime, parseHobbies } from '@/utils/format'
 import { useUserStore } from '@/stores/user'
+import ChatSessionList from './ChatSessionList.vue'
 import { ElMessage } from 'element-plus'
 
 const route = useRoute()
@@ -518,9 +458,11 @@ const activeMenuMsg = ref(null)
 const menuStyle = reactive({ left: '0px', top: '0px' })
 
 // ============================================================
-// 功能一：聊天主题皮肤（7 个主题 + CSS 变量切换 + localStorage 持久化）
+// 功能一：聊天主题皮肤（7 个主题 + CSS 变量切换 + 账号级持久化）
 // ============================================================
 const THEME_STORAGE_KEY = 'mf_chat_theme'
+// 默认主题：深邃浪漫夜（starry）
+const DEFAULT_THEME_ID = 'starry'
 const THEMES = [
   {
     id: 'pinkdream', name: '梦幻粉紫', emoji: '🌸',
@@ -539,6 +481,10 @@ const THEMES = [
       '--theme-input-bg': '#ffffff',
       '--theme-accent': '#ec4899',
       '--theme-accent2': '#8b5cf6',
+      '--theme-text-primary': '#2d2d3a',
+      '--theme-text-secondary': '#5d5d70',
+      '--theme-text-muted': '#8a8a9a',
+      '--theme-text-icon': '#6a6a7a',
     },
   },
   {
@@ -558,25 +504,33 @@ const THEMES = [
       '--theme-input-bg': '#ffffff',
       '--theme-accent': '#10b981',
       '--theme-accent2': '#06b6d4',
+      '--theme-text-primary': '#1f3a2f',
+      '--theme-text-secondary': '#4b6b5a',
+      '--theme-text-muted': '#7a8a7e',
+      '--theme-text-icon': '#5a7a6a',
     },
   },
   {
-    id: 'starry', name: '星空深蓝', emoji: '🌌',
-    desc: '深邃浪漫夜',
+    id: 'starry', name: '深邃浪漫夜', emoji: '🌌',
+    desc: '星空深蓝 · 沉浸夜色',
     vars: {
       '--theme-bg-grad': 'radial-gradient(1100px 700px at 0% 0%, #1e3a8a40 0%, transparent 55%), radial-gradient(900px 600px at 100% 100%, #7c3aed40 0%, transparent 60%), linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)',
-      '--theme-card-bg': 'rgba(30, 41, 59, 0.78)',
+      '--theme-card-bg': 'rgba(30, 41, 59, 0.92)',
       '--theme-card-border': 'rgba(99, 102, 241, 0.25)',
       '--theme-primary': '#818cf8',
       '--theme-primary-soft': 'rgba(129,140,248,0.15)',
       '--theme-bubble-mine': 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
       '--theme-bubble-mine-text': '#ffffff',
       '--theme-bubble-peer': 'rgba(51, 65, 85, 0.92)',
-      '--theme-bubble-peer-text': '#e2e8f0',
-      '--theme-header-bg': 'rgba(15, 23, 42, 0.72)',
-      '--theme-input-bg': 'rgba(30, 41, 59, 0.92)',
+      '--theme-bubble-peer-text': '#f1f5f9',
+      '--theme-header-bg': 'rgba(15, 23, 42, 0.95)',
+      '--theme-input-bg': 'rgba(15, 23, 42, 0.98)',
       '--theme-accent': '#a78bfa',
       '--theme-accent2': '#22d3ee',
+      '--theme-text-primary': '#ffffff',
+      '--theme-text-secondary': '#dce4f0',
+      '--theme-text-muted': '#b8c4d4',
+      '--theme-text-icon': '#c8d0dc',
     },
   },
   {
@@ -596,6 +550,10 @@ const THEMES = [
       '--theme-input-bg': '#ffffff',
       '--theme-accent': '#f97316',
       '--theme-accent2': '#eab308',
+      '--theme-text-primary': '#4a2e12',
+      '--theme-text-secondary': '#7a5a3a',
+      '--theme-text-muted': '#a89a8a',
+      '--theme-text-icon': '#8a7a5a',
     },
   },
   {
@@ -615,6 +573,10 @@ const THEMES = [
       '--theme-input-bg': '#ffffff',
       '--theme-accent': '#fb7185',
       '--theme-accent2': '#fda4af',
+      '--theme-text-primary': '#5b2a3e',
+      '--theme-text-secondary': '#8a5a6a',
+      '--theme-text-muted': '#b89aaa',
+      '--theme-text-icon': '#9a6a7a',
     },
   },
   {
@@ -634,6 +596,10 @@ const THEMES = [
       '--theme-input-bg': '#ffffff',
       '--theme-accent': '#0ea5e9',
       '--theme-accent2': '#64748b',
+      '--theme-text-primary': '#1e293b',
+      '--theme-text-secondary': '#475569',
+      '--theme-text-muted': '#94a3b8',
+      '--theme-text-icon': '#64748b',
     },
   },
   {
@@ -653,27 +619,48 @@ const THEMES = [
       '--theme-input-bg': '#0f0f13',
       '--theme-accent': '#3b82f6',
       '--theme-accent2': '#a855f7',
+      '--theme-text-primary': '#f3f4f6',
+      '--theme-text-secondary': '#d1d5db',
+      '--theme-text-muted': '#9ca3af',
+      '--theme-text-icon': '#b0b0b8',
     },
   },
 ]
 const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t]))
 
-const currentThemeId = ref(localStorage.getItem(THEME_STORAGE_KEY) || THEMES[0].id)
+function readStoredTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY)
+  return THEME_BY_ID[saved] ? saved : DEFAULT_THEME_ID
+}
+
+const currentThemeId = ref(readStoredTheme())
 const showThemePanel = ref(false)
 const themePanelStyle = reactive({ left: '0px', top: '0px' })
 const chatRootEl = ref(null) // wrapper ref
 
 function applyThemeVars(id) {
-  const t = THEME_BY_ID[id] || THEMES[0]
+  const t = THEME_BY_ID[id] || THEME_BY_ID[DEFAULT_THEME_ID] || THEMES[0]
   const root = document.documentElement
   Object.entries(t.vars).forEach(([k, v]) => root.style.setProperty(k, v))
+  const chatEl = chatRootEl.value
+  if (chatEl) {
+    Object.entries(t.vars).forEach(([k, v]) => chatEl.style.setProperty(k, v))
+  }
 }
-applyThemeVars(currentThemeId.value)  // 组件初始化立即应用
+onMounted(() => { applyThemeVars(currentThemeId.value) })
 
+// 本地立即生效，同时写入 localStorage（离线/未登录时也能记住）
 watch(currentThemeId, (id) => {
   applyThemeVars(id)
   localStorage.setItem(THEME_STORAGE_KEY, id)
 })
+
+// 登录用户以账号里保存的主题为准（换浏览器/换设备也能恢复）
+function syncThemeFromServer() {
+  const saved = userStore.userInfo && userStore.userInfo.chatTheme
+  if (!saved || !THEME_BY_ID[saved] || saved === currentThemeId.value) return
+  currentThemeId.value = saved
+}
 
 function toggleThemePanel(e) {
   if (showThemePanel.value) {
@@ -695,6 +682,12 @@ function toggleThemePanel(e) {
 function pickTheme(id) {
   currentThemeId.value = id
   showThemePanel.value = false
+  // 同步到本地用户信息，避免下次进入聊天时被旧的 chatTheme 覆盖
+  if (userStore.userInfo) {
+    userStore.setUserInfo({ ...userStore.userInfo, chatTheme: id })
+  }
+  // 主题存到账号，下次登录（含换设备）自动恢复；失败不打扰用户
+  if (userStore.token) updateChatTheme(id).catch(() => {})
   ElMessage({ message: `已切换「${THEME_BY_ID[id].name}」主题 ${THEME_BY_ID[id].emoji}`, type: 'success', duration: 1400 })
 }
 
@@ -1240,7 +1233,9 @@ const fileInput = ref(null)
 let timer = null
 let _scrollLockUntil = 0     // 上滑加载更多的防抖锁时间戳
 
-const sessionId = ref(route.params.sessionId)
+const sessionId = ref(route.params.sessionId ? String(route.params.sessionId) : '')
+// 是否已选中某个会话：未选中时中间区显示空状态引导
+const hasSession = computed(() => !!sessionId.value)
 
 function isMine(m) {
   return Number(m.senderId) === Number(userStore.userId)
@@ -1502,6 +1497,10 @@ async function onImageChange(e) {
 }
 
 function startPolling() {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
   // 轮询拉取新消息（演示用，生产建议 WebSocket）
   // 每次拉取 pageNow * PAGE_SIZE 条（保证覆盖所有已加载过的历史），避免用户手动上滑历史后被截断
   timer = setInterval(async () => {
@@ -1545,15 +1544,56 @@ function startPolling() {
 
 let tickTimer = null
 let _docClickClose = null
-onMounted(async () => {
-  if (!userStore.userInfo) {
-    await userStore.fetchUserInfo()
-  }
-  // 若传入的是 userId 而非 sessionId（兜底），尝试创建会话
+
+// 进入某个会话：加载消息 → 对方资料 → 在线状态 → 轮询
+async function enterSession() {
+  if (!sessionId.value) return
   await loadMessages()
   await loadPeerInfo()
   updatePeerOnline()
   startPolling()
+}
+
+// 切换会话时清空上一个会话的残留状态，避免串消息
+function resetRoom() {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+  messages.value = []
+  inputText.value = ''
+  peer.id = null
+  peer.nickname = ''
+  peer.avatar = ''
+  peer.online = false
+  peer.hobbies = ''
+  pageNow.value = 1
+  hasMore.value = true
+  totalCount.value = 0
+  prevMsgLen = 0
+  lastPeerMsgAt = 0
+}
+
+// /chat 与 /chat/:sessionId 共用本组件，靠路由参数变化切换会话
+watch(
+  () => route.params.sessionId,
+  async (val) => {
+    const next = val ? String(val) : ''
+    if (next === sessionId.value) return
+    sessionId.value = next
+    resetRoom()
+    if (next) await enterSession()
+  }
+)
+
+onMounted(async () => {
+  if (!userStore.userInfo || userStore.userInfo.chatTheme === undefined) {
+    await userStore.fetchUserInfo()
+  }
+  // 账号里保存的主题优先，覆盖本地缓存
+  syncThemeFromServer()
+  // 仅在已选中会话时加载；/chat 空状态只展示左侧列表
+  if (sessionId.value) await enterSession()
   startQuoteRotate()
   // 撤回倒计时 + 气泡刷新：每 1 秒触发 UI 重新计算
   tickTimer = setInterval(() => {
@@ -1587,10 +1627,11 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 /* ========== 三栏主布局 ========== */
 .chat-room {
-  --pane-w: clamp(180px, 22vw, 256px);
+    --pane-w: clamp(180px, 22vw, 256px);
+    --list-w: clamp(220px, 23vw, 300px);
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: var(--pane-w) minmax(0, 1fr) var(--pane-w);
+  grid-template-columns: var(--list-w) minmax(0, 1fr) var(--pane-w);
   grid-template-rows: 1fr;
   gap: clamp(8px, 1vw, 14px);
   height: min(calc(100dvh - 64px), calc(100vh - 64px));
@@ -1606,17 +1647,112 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
+/* 未选中会话：右侧资料栏不渲染，改为两栏（会话列表 + 空状态） */
+.chat-room--blank {
+  grid-template-columns: var(--list-w) minmax(0, 1fr);
+}
+
+/* ========== 未选中会话时的空状态 ========== */
+.chat-blank {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.chat-blank__glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: var(--theme-primary-soft, rgba(168, 85, 247, 0.12));
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.chat-blank__emoji {
+  position: relative;
+  font-size: 64px;
+  line-height: 1;
+  animation: blank-float 3.4s ease-in-out infinite;
+}
+
+@keyframes blank-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.chat-blank__title {
+  position: relative;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--theme-text-primary, #2d2d3a);
+}
+
+.chat-blank__sub {
+  position: relative;
+  margin: 0;
+  font-size: 13px;
+  color: var(--theme-text-muted, #8a8a9a);
+}
+
+.chat-blank__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.chat-blank__btn {
+  position: relative;
+  padding: 9px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--theme-bubble-mine, linear-gradient(135deg, #c084fc, #ec4899));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.28);
+  transition: transform 0.18s ease;
+
+  &:hover { transform: translateY(-1px); }
+}
+
+/* 次要按钮：切换主题 */
+.chat-blank__btn--ghost {
+  background: transparent;
+  color: var(--theme-text-secondary, #5d5d70);
+  border: 1px solid var(--theme-card-border, rgba(168, 85, 247, 0.25));
+  box-shadow: none;
+
+  &:hover {
+    color: var(--theme-text-primary, #2d2d3a);
+    background: var(--theme-primary-soft, rgba(168, 85, 247, 0.12));
+  }
+}
+
 .glass-card {
   height: 100%;
   box-sizing: border-box;
   background: var(--theme-card-bg, rgba(255, 255, 255, 0.62));
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
-  border: 1px solid var(--theme-card-border, rgba(255, 255, 255, 0.7));
+  border: 1px solid var(--theme-card-border, rgba(255, 255, 255, 0.15));
   border-radius: 24px;
-  box-shadow:
-    0 12px 36px rgba(30, 20, 60, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
   min-height: 0;
 }
@@ -1633,7 +1769,7 @@ onBeforeUnmount(() => {
   min-height: 0;
 
   .room-header {
-    background: var(--theme-header-bg, linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,255,255,0.42)));
+    background: var(--theme-header-bg, rgba(255,255,255,0.82));
     border-bottom: 1px solid rgba(255, 107, 157, 0.14);
     flex: 0 0 auto;
   }
@@ -1649,16 +1785,16 @@ onBeforeUnmount(() => {
     .back-btn {
       display: flex; align-items: center; justify-content: center;
       width: 36px; height: 36px; border-radius: 50%;
-      cursor: pointer; color: #6a6a7a; transition: all 0.2s;
+      cursor: pointer; color: var(--theme-text-icon, #6a6a7a); transition: all 0.2s;
       &:hover { background: var(--theme-primary-soft, #fff0f5); color: var(--theme-primary, #ff4f8b); transform: translateX(-2px); }
     }
 
     .peer-info {
       flex: 1; display: flex; flex-direction: column; gap: 2px;
-      .peer-name { font-size: 16px; font-weight: 700; color: var(--theme-bubble-peer-text, #2d2d3a); }
+      .peer-name { font-size: 16px; font-weight: 700; color: var(--theme-text-primary, var(--theme-bubble-peer-text, #2d2d3a)); }
       .peer-status {
         display: inline-flex; align-items: center; gap: 5px;
-        font-size: 12px; color: #aaa;
+        font-size: 12px; color: var(--theme-text-muted, #aaa);
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; }
         &.online { color: #22c55e; .dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.18); animation: pulseGreen 2s ease infinite; } }
       }
@@ -1692,14 +1828,14 @@ onBeforeUnmount(() => {
       text-align: center;
       font-size: 12px;
       font-weight: 600;
-      color: var(--theme-primary, #b8a8c8);
+      color: var(--theme-text-secondary, var(--theme-primary, #b8a8c8));
       padding: 10px 0 14px;
       letter-spacing: 0.02em;
       opacity: 0.85;
       flex: 0 0 auto;
     }
   }
-  .msg-empty { padding: 60px 20px; text-align: center; color: #9a9aaa;
+  .msg-empty { padding: 60px 20px; text-align: center; color: var(--theme-text-muted, #9a9aaa);
     .empty-emoji { font-size: 48px; margin-bottom: 10px; animation: float 4s ease-in-out infinite; }
   }
 
@@ -1707,18 +1843,18 @@ onBeforeUnmount(() => {
     display: flex; align-items: flex-start; gap: 10px; width: 100%;
     position: relative;
     .msg-avatar {
-      flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); order: 1;
+      flex-shrink: 0; border: 2px solid var(--theme-card-bg, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); order: 1;
     }
     .msg-content { max-width: 78%; display: flex; flex-direction: column; gap: 4px; min-width: 0; order: 1; position: relative; }
     .bubble {
-      padding: 11px 16px; border-radius: 18px; background: var(--theme-bubble-peer, #ffffff); color: var(--theme-bubble-peer-text, #3a3a4a);
+      padding: 11px 16px; border-radius: 18px; background: var(--theme-bubble-peer, #ffffff); color: var(--theme-bubble-peer-text, var(--theme-text-primary, #3a3a4a));
       font-size: 15px; line-height: 1.55; word-break: break-word; white-space: pre-wrap;
-      box-shadow: 0 4px 14px rgba(30, 20, 60, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       border-top-left-radius: 4px;
       position: relative;
       .msg-text { display: block; }
       .msg-image { max-width: 240px; border-radius: 12px; cursor: pointer; }
-      .recall-text { font-style: italic; color: #a9a0b5; font-size: 13px; }
+      .recall-text { font-style: italic; color: var(--theme-text-muted, #a9a0b5); font-size: 13px; }
       .expand-toggle {
         margin-top: 8px;
         text-align: right;
@@ -1741,12 +1877,12 @@ onBeforeUnmount(() => {
       display: flex; align-items: center; gap: 6px;
       width: 100%;
     }
-    .msg-time { font-size: 11px; color: #bbb; padding: 0 4px; }
+    .msg-time { font-size: 11px; color: var(--theme-text-muted, #bbb); padding: 0 4px; }
     .msg-state {
       margin-left: auto;
       display: inline-flex; align-items: center; gap: -2px;
       font-size: 11px;
-      color: #b9a9cc;
+      color: var(--theme-text-muted, #b9a9cc);
       &.read { color: var(--theme-primary, #a855f7); }
       svg { width: 11px; height: 11px; margin-left: -2px; }
     }
@@ -1756,7 +1892,7 @@ onBeforeUnmount(() => {
       .bubble {
         background: transparent !important;
         box-shadow: none !important;
-        color: #a9a0b5;
+        color: var(--theme-text-muted, #a9a0b5);
         border: 1px dashed var(--theme-primary-soft, rgba(168,85,247,0.2));
       }
     }
@@ -1778,14 +1914,14 @@ onBeforeUnmount(() => {
     width: 100%;
     margin: 0 auto;
     padding: 10px clamp(12px, 1.4vw, 18px) 14px;
-    background: var(--theme-input-bg, linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.85)));
+    background: var(--theme-input-bg, rgba(255,255,255,0.85));
     backdrop-filter: blur(14px);
     border-top: 1px solid rgba(255, 107, 157, 0.12);
     display: flex; align-items: center; gap: 10px;
     .icon-btn {
       display: flex; align-items: center; justify-content: center;
       width: 40px; height: 40px; border-radius: 50%;
-      cursor: pointer; color: var(--theme-primary, #8a8a9a); flex-shrink: 0; transition: all 0.2s;
+      cursor: pointer; color: var(--theme-text-icon, var(--theme-primary, #8a8a9a)); flex-shrink: 0; transition: all 0.2s;
       &:hover { background: var(--theme-primary-soft, #fff0f5); color: var(--theme-primary, #ff4f8b); transform: translateY(-1px); }
     }
     .msg-input { flex: 1; }
@@ -1849,8 +1985,8 @@ onBeforeUnmount(() => {
   padding: 7px 14px;
   font-size: 13px;
   font-weight: 600;
-  color: #8b39c9;
-  background: linear-gradient(135deg, #fff0f7 0%, #efeaff 100%);
+  color: var(--theme-primary, #8b39c9);
+  background: var(--theme-card-bg, rgba(255,255,255,0.9));
   border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 999px;
   cursor: pointer;
@@ -1859,7 +1995,7 @@ onBeforeUnmount(() => {
   &:hover {
     transform: translateY(-1px);
     color: #fff;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: var(--theme-bubble-mine, linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%));
     border-color: transparent;
     box-shadow: 0 6px 14px rgba(168, 85, 247, 0.28);
   }
@@ -1887,9 +2023,18 @@ onBeforeUnmount(() => {
   }
 }
 
-::v-deep(.el-input__wrapper) {
-  border-radius: 999px !important;
-  box-shadow: 0 2px 10px rgba(30,20,60,0.06) !important;
+
+
+::v-deep(.el-textarea) {
+  background: var(--theme-input-bg, #ffffff) !important;
+  border-radius: 20px !important;
+}
+::v-deep(.el-textarea__inner) {
+  color: var(--theme-input-text, var(--theme-text-primary, #2d2d3a)) !important;
+  background: var(--theme-input-bg, #ffffff) !important;
+  &::placeholder {
+    color: var(--theme-text-muted, #aaa) !important;
+  }
 }
 
 /* ========== 左右侧边栏通用 ========== */
@@ -1920,13 +2065,13 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: rgba(168, 85, 247, 0.38) transparent;
+  scrollbar-color: var(--theme-primary, rgba(168, 85, 247, 0.38)) transparent;
   &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {
-    background: rgba(168, 85, 247, 0.32);
+    background: var(--theme-primary, rgba(168, 85, 247, 0.32));
     border-radius: 999px;
-    &:hover { background: rgba(168, 85, 247, 0.55); }
+    &:hover { background: var(--theme-primary, rgba(168, 85, 247, 0.55)); }
   }
   /* 所有内容卡片禁止被 flex 压缩，溢出由本容器滚动承担（默认 flex-shrink:1 会把卡片挤扁裁剪） */
   > * { flex: 0 0 auto; min-width: 0; }
@@ -1988,13 +2133,13 @@ onBeforeUnmount(() => {
     position: relative;
     z-index: 2;
     box-shadow: 0 10px 26px rgba(168,85,247,0.3);
-    border: 3px solid #fff;
+    border: 3px solid var(--theme-card-bg, #fff);
   }
   .pane-me {
     position: absolute;
     right: 22px; bottom: 0;
     z-index: 3;
-    border: 3px solid #fff;
+    border: 3px solid var(--theme-card-bg, #fff);
     box-shadow: 0 8px 20px rgba(255,107,157,0.35);
   }
   .avatar-link-dot {
@@ -2018,7 +2163,7 @@ onBeforeUnmount(() => {
 .pane-mood-card {
   padding: 16px 14px;
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(255, 210, 230, 0.7), rgba(230, 215, 255, 0.7) 60%, rgba(210, 225, 255, 0.6));
+  background: var(--theme-card-bg, linear-gradient(145deg, rgba(255, 210, 230, 0.7), rgba(230, 215, 255, 0.7) 60%, rgba(210, 225, 255, 0.6)));
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -2031,8 +2176,8 @@ onBeforeUnmount(() => {
     pointer-events: none;
   }
   .pane-mood-emoji { font-size: 30px; line-height: 1; margin-bottom: 8px; display: inline-block; animation: bob 3s ease-in-out infinite; }
-  .pane-mood-title { font-size: 14px; font-weight: 700; color: #3d2a4e; position: relative; }
-  .pane-mood-desc  { font-size: 12px; color: #7d6f8e; margin-top: 4px; position: relative; }
+  .pane-mood-title { font-size: 14px; font-weight: 700; color: var(--theme-text-primary, #3d2a4e); position: relative; }
+  .pane-mood-desc  { font-size: 12px; color: var(--theme-text-secondary, #7d6f8e); margin-top: 4px; position: relative; }
 }
 @keyframes bob {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -2043,12 +2188,12 @@ onBeforeUnmount(() => {
 .heat-card {
   padding: 14px 14px 12px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.6);
+  background: var(--theme-card-bg, rgba(255,255,255,0.6));
   border: 1px solid rgba(255,107,157,0.08);
   .heat-head {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 10px;
-    .heat-title { font-size: 13px; font-weight: 700; color: #4a3a5a; }
+    .heat-title { font-size: 13px; font-weight: 700; color: var(--theme-text-primary, #4a3a5a); }
     .heat-val   { font-size: 14px; font-weight: 800; background: linear-gradient(135deg, #ff6b9d, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
   }
   .heat-bar {
@@ -2073,7 +2218,7 @@ onBeforeUnmount(() => {
       }
     }
   }
-  .heat-sub { margin-top: 9px; font-size: 11.5px; color: #7d6f8e; line-height: 1.5; }
+  .heat-sub { margin-top: 9px; font-size: 11.5px; color: var(--theme-text-secondary, #7d6f8e); line-height: 1.5; }
 }
 @keyframes shimmer {
   0%   { transform: translateX(-100%); }
@@ -2084,7 +2229,7 @@ onBeforeUnmount(() => {
 .tags-title, .tips-title, .story-title, .match-title {
   font-size: 12.5px;
   font-weight: 700;
-  color: #5a4a6a;
+  color: var(--theme-text-primary, #5a4a6a);
   letter-spacing: 0.02em;
   margin-bottom: 10px;
 }
@@ -2103,9 +2248,9 @@ onBeforeUnmount(() => {
   cursor: default;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   &:hover { transform: translateY(-2px); }
-  &--0 { background: linear-gradient(135deg, rgba(255,107,157,0.16), rgba(255,107,157,0.06)); color: #d83f77; box-shadow: inset 0 0 0 1px rgba(255,107,157,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(255,107,157,0.22), 0 6px 14px rgba(255,107,157,0.2); } }
-  &--1 { background: linear-gradient(135deg, rgba(192,88,242,0.16), rgba(192,88,242,0.06)); color: #8b39c9; box-shadow: inset 0 0 0 1px rgba(192,88,242,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(192,88,242,0.22), 0 6px 14px rgba(192,88,242,0.22); } }
-  &--2 { background: linear-gradient(135deg, rgba(110,168,255,0.18), rgba(110,168,255,0.06)); color: #2f6fd6; box-shadow: inset 0 0 0 1px rgba(110,168,255,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(110,168,255,0.22), 0 6px 14px rgba(110,168,255,0.2); } }
+  &--0 { background: linear-gradient(135deg, rgba(255,107,157,0.16), rgba(255,107,157,0.06)); color: var(--theme-accent, #d83f77); box-shadow: inset 0 0 0 1px rgba(255,107,157,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(255,107,157,0.22), 0 6px 14px rgba(255,107,157,0.2); } }
+  &--1 { background: linear-gradient(135deg, rgba(192,88,242,0.16), rgba(192,88,242,0.06)); color: var(--theme-primary, #8b39c9); box-shadow: inset 0 0 0 1px rgba(192,88,242,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(192,88,242,0.22), 0 6px 14px rgba(192,88,242,0.22); } }
+  &--2 { background: linear-gradient(135deg, rgba(110,168,255,0.18), rgba(110,168,255,0.06)); color: var(--theme-accent2, #2f6fd6); box-shadow: inset 0 0 0 1px rgba(110,168,255,0.22); &:hover { box-shadow: inset 0 0 0 1px rgba(110,168,255,0.22), 0 6px 14px rgba(110,168,255,0.2); } }
   &--3 { background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(110,168,255,0.08)); color: #15803d; box-shadow: inset 0 0 0 1px rgba(34,197,94,0.2); &:hover { box-shadow: inset 0 0 0 1px rgba(34,197,94,0.2), 0 6px 14px rgba(34,197,94,0.18); } }
 }
 
@@ -2113,7 +2258,7 @@ onBeforeUnmount(() => {
 .pane-tips { padding: 2px 4px 0; display: flex; flex-direction: column; gap: 9px; }
 .pane-tip {
   display: flex; align-items: flex-start; gap: 8px;
-  font-size: 12px; line-height: 1.55; color: #6f6f82;
+  font-size: 12px; line-height: 1.55; color: var(--theme-text-secondary, #6f6f82);
 }
 .pane-tip-dot {
   margin-top: 6px; flex-shrink: 0;
@@ -2127,9 +2272,7 @@ onBeforeUnmount(() => {
   position: relative;
   padding: 18px 14px 16px;
   border-radius: 18px;
-  background:
-    linear-gradient(145deg, rgba(255, 220, 235, 0.55), rgba(210, 225, 255, 0.5)),
-    repeating-linear-gradient(135deg, rgba(255,255,255,0.15) 0 2px, transparent 2px 6px);
+  background: var(--theme-card-bg, linear-gradient(145deg, rgba(255, 220, 235, 0.55), rgba(210, 225, 255, 0.5)), repeating-linear-gradient(135deg, rgba(255,255,255,0.15) 0 2px, transparent 2px 6px));
   overflow: hidden;
   .quote-mark {
     position: absolute;
@@ -2143,7 +2286,7 @@ onBeforeUnmount(() => {
   .quote-text {
     font-size: 13px;
     line-height: 1.7;
-    color: #5a4668;
+    color: var(--theme-text-primary, #5a4668);
     font-weight: 500;
     text-align: center;
     animation: quoteIn 0.8s ease both;
@@ -2154,7 +2297,7 @@ onBeforeUnmount(() => {
     text-align: center;
     font-size: 10.5px;
     letter-spacing: 0.2em;
-    color: #a89cb8;
+    color: var(--theme-text-muted, #a89cb8);
     font-weight: 600;
   }
 }
@@ -2224,13 +2367,13 @@ onBeforeUnmount(() => {
     }
     &--inner {
       inset: 4px;
-      background: rgba(255,255,255,0.9);
-      box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 10px 28px rgba(168,85,247,0.15);
+      background: var(--theme-card-bg, rgba(255,255,255,0.9));
+      box-shadow: 0 0 0 2px var(--theme-card-bg, rgba(255,255,255,0.9)), 0 10px 28px rgba(168,85,247,0.15);
     }
   }
   &__avatar {
     position: relative; z-index: 2;
-    border: 3px solid #fff;
+    border: 3px solid var(--theme-card-bg, #fff);
   }
   .peer-online-badge {
     position: absolute;
@@ -2253,10 +2396,10 @@ onBeforeUnmount(() => {
       animation: pulseGreen 1.8s ease infinite;
     }
   }
-  &__name { font-size: 17px; font-weight: 800; color: #2d2d3a; margin-bottom: 4px; letter-spacing: 0.01em; }
+  &__name { font-size: 17px; font-weight: 800; color: var(--theme-text-primary, #2d2d3a); margin-bottom: 4px; letter-spacing: 0.01em; }
   &__status {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; color: #8a8a9a;
+    font-size: 12px; color: var(--theme-text-muted, #8a8a9a);
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; }
     .dot.online { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
   }
@@ -2266,15 +2409,15 @@ onBeforeUnmount(() => {
   }
   .meta-item {
     display: flex; align-items: center; gap: 10px;
-    font-size: 12px; color: #5d5d70;
+    font-size: 12px; color: var(--theme-text-secondary, #5d5d70);
     padding: 10px 12px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.15);
     border: 1px solid rgba(255, 107, 157, 0.08);
-    svg { color: #a855f7; flex-shrink: 0; font-size: 15px; }
+    svg { color: var(--theme-primary, #a855f7); flex-shrink: 0; font-size: 15px; }
     .meta-text { flex: 1; min-width: 0; text-align: left; }
-    .meta-label { font-size: 10.5px; color: #9a9aaa; letter-spacing: 0.04em; }
-    .meta-val   { font-size: 13px; font-weight: 700; color: #3a3048; margin-top: 1px; }
+    .meta-label { font-size: 10.5px; color: var(--theme-text-muted, #9a9aaa); letter-spacing: 0.04em; }
+    .meta-val   { font-size: 13px; font-weight: 700; color: var(--theme-text-primary, #3a3048); margin-top: 1px; }
   }
 }
 @keyframes spin {
@@ -2290,9 +2433,7 @@ onBeforeUnmount(() => {
 .match-card {
   padding: 14px 12px 12px;
   border-radius: 18px;
-  background:
-    linear-gradient(160deg, rgba(255, 220, 235, 0.5), rgba(215, 225, 255, 0.5)),
-    rgba(255,255,255,0.55);
+  background: var(--theme-card-bg, linear-gradient(160deg, rgba(255, 220, 235, 0.5), rgba(215, 225, 255, 0.5)), rgba(255,255,255,0.55));
   border: 1px solid rgba(192,88,242,0.08);
   position: relative;
   /* 保证最核心的环形进度不被任何 flex/height 压缩机制挤扁：
@@ -2329,7 +2470,7 @@ onBeforeUnmount(() => {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px;
     .mrc-emoji { font-size: 22px; line-height: 1; animation: bob 2.5s ease-in-out infinite; }
-    .mrc-text  { font-size: 11px; font-weight: 700; color: #8b39c9; letter-spacing: 0.06em; }
+    .mrc-text  { font-size: 11px; font-weight: 700; color: var(--theme-primary, #8b39c9); letter-spacing: 0.06em; }
   }
   .match-bars {
     display: flex; flex-direction: column; gap: 8px;
@@ -2337,13 +2478,13 @@ onBeforeUnmount(() => {
   }
   .mb-row {
     display: flex; align-items: center; gap: 8px;
-    .mb-label { width: 52px; font-size: 11.5px; color: #6b5b7a; font-weight: 600; flex-shrink: 0; }
+    .mb-label { width: 52px; font-size: 11.5px; color: var(--theme-text-secondary, #6b5b7a); font-weight: 600; flex-shrink: 0; }
     .mb-bar   { flex: 1; height: 6px; border-radius: 999px; background: rgba(168,85,247,0.08); overflow: hidden; }
     .mb-fill  { height: 100%; border-radius: 999px; transition: width 0.9s cubic-bezier(0.22,1,0.36,1); }
     .mb-fill--pink   { background: linear-gradient(90deg, #ff6b9d, #ff8fb6); }
     .mb-fill--purple { background: linear-gradient(90deg, #c058f2, #a78bfa); }
     .mb-fill--blue   { background: linear-gradient(90deg, #6ea8ff, #8fd4ff); }
-    .mb-num { width: 26px; font-size: 11.5px; font-weight: 700; color: #5a4668; text-align: right; flex-shrink: 0; }
+    .mb-num { width: 26px; font-size: 11.5px; font-weight: 700; color: var(--theme-text-primary, #5a4668); text-align: right; flex-shrink: 0; }
   }
 }
 
@@ -2352,7 +2493,7 @@ onBeforeUnmount(() => {
 
 .tags-empty {
   font-size: 11.5px;
-  color: #b8a8c8;
+  color: var(--theme-text-muted, #b8a8c8);
   text-align: center;
   padding: 8px 4px;
   line-height: 1.5;
@@ -2369,18 +2510,18 @@ onBeforeUnmount(() => {
   cursor: default;
   transition: transform 0.25s ease;
   &:hover { transform: translateY(-2px) rotate(-1deg); }
-  &--0 { background: rgba(255,107,157,0.14); color: #d83f77; border: 1px dashed rgba(255,107,157,0.35); }
-  &--1 { background: rgba(192,88,242,0.14); color: #8b39c9; border: 1px dashed rgba(192,88,242,0.35); }
-  &--2 { background: rgba(110,168,255,0.16); color: #2f6fd6; border: 1px dashed rgba(110,168,255,0.38); }
+  &--0 { background: rgba(255,107,157,0.14); color: var(--theme-accent, #d83f77); border: 1px dashed rgba(255,107,157,0.35); }
+  &--1 { background: rgba(192,88,242,0.14); color: var(--theme-primary, #8b39c9); border: 1px dashed rgba(192,88,242,0.35); }
+  &--2 { background: rgba(110,168,255,0.16); color: var(--theme-accent2, #2f6fd6); border: 1px dashed rgba(110,168,255,0.38); }
   &--3 { background: rgba(34,197,94,0.13); color: #15803d; border: 1px dashed rgba(34,197,94,0.32); }
-  &--4 { background: rgba(255,170,60,0.15); color: #c05a00; border: 1px dashed rgba(255,170,60,0.4); }
+  &--4 { background: rgba(255,170,60,0.15); color: var(--theme-primary, #c05a00); border: 1px dashed rgba(255,170,60,0.4); }
 }
 
 /* 故事统计卡 */
 .story-card {
   padding: 14px 12px 12px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.6);
+  background: var(--theme-card-bg, rgba(255,255,255,0.6));
   border: 1px solid rgba(110,168,255,0.1);
 }
 .story-grid {
@@ -2413,8 +2554,8 @@ onBeforeUnmount(() => {
     -webkit-background-clip: text; background-clip: text; color: transparent;
     line-height: 1.1;
   }
-  .sc-unit { font-size: 10.5px; color: #8b7aa0; font-weight: 600; margin-top: 2px; letter-spacing: 0.02em; }
-  .sc-label { font-size: 10.5px; color: #8b7aa0; margin-top: 4px; }
+  .sc-unit { font-size: 10.5px; color: var(--theme-text-muted, #8b7aa0); font-weight: 600; margin-top: 2px; letter-spacing: 0.02em; }
+  .sc-label { font-size: 10.5px; color: var(--theme-text-muted, #8b7aa0); margin-top: 4px; }
 }
 
 /* 图片墙装饰 2x2 */
@@ -2443,7 +2584,7 @@ onBeforeUnmount(() => {
 /* 快捷动作 */
 .quick-actions { display: flex; flex-direction: column; gap: 8px; }
 .quick-title {
-  font-size: 12.5px; font-weight: 700; color: #5a4a6a; letter-spacing: 0.02em;
+  font-size: 12.5px; font-weight: 700; color: var(--theme-text-primary, #5a4a6a); letter-spacing: 0.02em;
   padding: 0 2px 2px;
 }
 .quick-grid {
@@ -2462,7 +2603,7 @@ onBeforeUnmount(() => {
   border-radius: 14px;
   border: 1px solid rgba(255, 107, 157, 0.15);
   background: rgba(255, 255, 255, 0.72);
-  color: #4a3a5a;
+  color: var(--theme-text-primary, #4a3a5a);
   cursor: pointer;
   font-size: 11.5px;
   font-weight: 700;
@@ -2557,11 +2698,11 @@ onBeforeUnmount(() => {
 @media (min-width: 1024px) and (max-width: 1099px) {
   .chat-room {
     --pane-w: 140px;
+    --list-w: 170px;
     gap: 8px;
     padding: 6px;
   }
   .side-pane__scroll { padding: 8px; gap: 8px; }
-  .side-pane--left { display: none; }
   .peer-card { padding: 0; }
   .peer-avatar-wrap { width: 76px; height: 76px; margin-bottom: 4px; }
   .peer-card__avatar { --el-avatar-size: 60px !important; border-width: 2px; }
@@ -2601,15 +2742,16 @@ onBeforeUnmount(() => {
   .pane-tip-dot { width: 5px; height: 5px; margin-top: 5px; }
 }
 
-/* 窄屏 (<1024px)：仅保留主聊天区 */
+/* 窄屏 (<1024px)：保留左侧会话列表 + 主聊天区，隐藏右侧资料栏 */
 @media (max-width: 1023px) {
   .chat-room {
-    grid-template-columns: 1fr;
+    --list-w: 150px;
+    grid-template-columns: var(--list-w) minmax(0, 1fr);
     padding: 8px;
     gap: 8px;
     height: calc(100vh - 60px);
   }
-  .side-pane { display: none; }
+  .side-pane--right { display: none; }
   .chat-main { border-radius: 20px; }
 }
 
@@ -2688,6 +2830,7 @@ onBeforeUnmount(() => {
 @media (max-width: 1023px) {
   .chat-room {
     --pane-w: 160px;
+    --list-w: 150px;
     gap: 8px;
     padding: 8px;
     min-height: auto;
@@ -2715,8 +2858,16 @@ onBeforeUnmount(() => {
     background: transparent;
   }
 
-  /* 左右侧边栏彻底隐藏（不占 grid 空间） */
-  .side-pane--left, .side-pane--right { display: none !important; }
+  /* 右侧资料栏彻底隐藏；手机上用「一屏一页」：未选会话=全屏列表，已选会话=全屏聊天 */
+  .side-pane--right { display: none !important; }
+  .side-pane--left { display: none !important; }
+
+  .chat-room--blank .side-pane--left {
+    display: flex !important;
+    width: 100%;
+    height: 100%;
+  }
+  .chat-room--blank .chat-main { display: none !important; }
 
   .chat-main.glass-card {
     width: 100%;
@@ -2813,6 +2964,11 @@ onBeforeUnmount(() => {
     .el-icon { font-size: 17px; }
   }
 }
+
+/* 桌面/平板：会话列表常驻左侧，聊天头部不需要返回按钮（仅手机一屏一页时保留） */
+@media (min-width: 768px) {
+  .back-btn { display: none; }
+}
 </style>
 
 <!-- 非 scoped 全局样式：右键菜单 Teleport 到 body 后，scoped 属性选择器不生效 -->
@@ -2845,7 +3001,7 @@ onBeforeUnmount(() => {
   padding: 8px 12px;
   font-size: 13px;
   font-weight: 600;
-  color: #4a3a5a;
+  color: var(--theme-text-primary, #4a3a5a);
   background: transparent;
   border: none;
   border-radius: 10px;
@@ -2869,7 +3025,7 @@ onBeforeUnmount(() => {
 }
 .msg-menu .mm-btn.mm-btn--disabled,
 .msg-menu .mm-btn:disabled {
-  color: #b8a8c8;
+  color: var(--theme-text-muted, #b8a8c8);
   cursor: not-allowed;
   background: transparent !important;
   opacity: 0.75;
@@ -2881,7 +3037,7 @@ onBeforeUnmount(() => {
 .msg-menu .mm-empty {
   padding: 10px 12px;
   font-size: 12px;
-  color: #b8a8c8;
+  color: var(--theme-text-muted, #b8a8c8);
   text-align: center;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -2924,12 +3080,12 @@ onBeforeUnmount(() => {
 .mf-panel-title {
   font-size: 16px;
   font-weight: 700;
-  color: #3a2b4a;
+  color: var(--theme-text-primary, #3a2b4a);
   letter-spacing: 0.01em;
 }
 .mf-panel-sub {
   font-size: 12px;
-  color: #a59ab3;
+  color: var(--theme-text-muted, #a59ab3);
   font-weight: 500;
 }
 .mf-theme-grid {
@@ -2962,7 +3118,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 22px rgba(168, 85, 247, 0.15);
 }
 .mf-theme-card.active {
-  border-color: #a855f7;
+  border-color: var(--theme-primary, #a855f7);
   background: linear-gradient(180deg, #fff, #faf5ff);
   box-shadow: 0 10px 28px rgba(168, 85, 247, 0.22);
 }
@@ -3004,11 +3160,11 @@ onBeforeUnmount(() => {
 .mf-theme-name {
   font-size: 13px;
   font-weight: 700;
-  color: #4a3a5a;
+  color: var(--theme-text-primary, #4a3a5a);
 }
 .mf-theme-desc {
   font-size: 11px;
-  color: #9a90a8;
+  color: var(--theme-text-secondary, #9a90a8);
 }
 .mf-theme-check {
   position: absolute;
@@ -3111,7 +3267,7 @@ onBeforeUnmount(() => {
   grid-column: 1 / -1;
   padding: 28px 10px;
   text-align: center;
-  color: #b0a5be;
+  color: var(--theme-text-muted, #b0a5be);
   font-size: 13px;
   font-weight: 500;
 }
@@ -3119,7 +3275,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   padding: 8px 14px 12px;
   font-size: 11px;
-  color: #a59ab3;
+  color: var(--theme-text-muted, #a59ab3);
   text-align: center;
   border-top: 1px solid rgba(168, 85, 247, 0.10);
   background: linear-gradient(180deg, transparent, #faf5ff);

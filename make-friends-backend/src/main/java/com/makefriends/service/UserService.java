@@ -34,6 +34,11 @@ public interface UserService {
     void setOnlineStatus(Integer status);
 
     /**
+     * 保存用户选择的聊天主题，登录后可恢复
+     */
+    void updateChatTheme(String themeId);
+
+    /**
      * 统一判定某用户是否"对外显示在线"：onlineStatus=1 且 lastActiveAt 在 60 秒内
      */
     boolean isUserOnline(Long userId);

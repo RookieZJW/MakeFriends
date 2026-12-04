@@ -33,7 +33,7 @@ public class AiController {
      */
     @SaCheckLogin
     @Operation(summary = "AI 灵魂匹配", description = "计算当前登录用户和目标用户的灵魂契合度，返回分数、维度、理由和破冰话术")
-    @PostMapping("/soul-match/{targetUserId}")
+    @PostMapping("/soul-match/{targetUserId:\\d+}")
     public Result<SoulMatchVO> soulMatch(
             @Parameter(description = "对方用户ID", required = true)
             @PathVariable Long targetUserId,

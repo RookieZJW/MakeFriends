@@ -31,13 +31,13 @@ public class CommentController {
         return Result.ok(commentService.addCommentAndReturnVO(dto));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:\\d+}")
     public Result<Void> deleteComment(@PathVariable Long id) {
         commentService.deleteComment(id);
         return Result.ok();
     }
 
-    @GetMapping("/list/{dynamicId}")
+    @GetMapping("/list/{dynamicId:\\d+}")
     public Result<List<CommentVO>> getCommentsByDynamicId(@PathVariable Long dynamicId) {
         return Result.ok(commentService.getCommentsByDynamicId(dynamicId));
     }

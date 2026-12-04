@@ -12,6 +12,7 @@
     "@element-plus/icons-vue": "^2.3.2",
     "axios": "^1.19.0",
     "element-plus": "^2.14.4",
+    "mpegts.js": "^1.8.2",
     "pinia": "^4.0.2",
     "sass": "^1.102.0",
     "vue": "^3.5.40",

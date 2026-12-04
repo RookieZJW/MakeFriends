@@ -3,3 +3,5 @@ requests>=2.31
 pydantic==1.10.18
 python-dotenv>=1.0
 redis>=5.0
+edge-tts>=6.1
+pywin32>=306

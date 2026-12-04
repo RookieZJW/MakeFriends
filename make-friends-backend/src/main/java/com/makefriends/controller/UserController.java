@@ -35,7 +35,7 @@ public class UserController {
         return Result.ok(userService.updateMyInfo(dto));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public Result<UserVO> getUserById(@PathVariable Long id) {
         return Result.ok(userService.getUserById(id));
     }
@@ -68,6 +68,15 @@ public class UserController {
     @PostMapping("/online-status")
     public Result<Void> setOnlineStatus(@RequestParam Integer status) {
         userService.setOnlineStatus(status);
+        return Result.ok();
+    }
+
+    /**
+     * 保存聊天主题皮肤，登录后自动恢复
+     */
+    @PutMapping("/chat-theme")
+    public Result<Void> updateChatTheme(@RequestParam String themeId) {
+        userService.updateChatTheme(themeId);
         return Result.ok();
     }
 }

@@ -30,7 +30,7 @@ public class DynamicController {
         return Result.ok(dynamicService.publish(dto));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:\\d+}")
     public Result<Void> delete(@PathVariable Long id) {
         dynamicService.delete(id);
         return Result.ok();
@@ -43,7 +43,7 @@ public class DynamicController {
         return Result.ok(dynamicService.getList(page, size));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public Result<DynamicVO> getDetail(@PathVariable Long id) {
         return Result.ok(dynamicService.getDetail(id));
     }
@@ -55,7 +55,7 @@ public class DynamicController {
         return Result.ok(dynamicService.getMyDynamics(page, size));
     }
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/user/{userId:\\d+}")
     public Result<IPage<DynamicVO>> getUserDynamics(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "1") int page,

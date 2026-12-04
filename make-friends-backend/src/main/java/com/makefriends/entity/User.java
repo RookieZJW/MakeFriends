@@ -46,6 +46,11 @@ public class User {
     private String hobbies;
 
     /**
+     * 聊天界面主题 ID（如 starry / pinkdream），用于登录后恢复用户皮肤
+     */
+    private String chatTheme;
+
+    /**
      * 在线状态：0=离线，1=在线，2=隐身
      */
     private Integer onlineStatus;

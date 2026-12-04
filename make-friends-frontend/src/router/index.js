@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+﻿import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 
 const routes = [
@@ -52,7 +52,7 @@ const routes = [
       {
         path: 'chat',
         name: 'ChatList',
-        component: () => import('@/views/chat/ChatListView.vue'),
+        component: () => import('@/views/chat/ChatRoomView.vue'),
         meta: { title: '消息', requireAuth: true }
       },
       {
@@ -60,6 +60,12 @@ const routes = [
         name: 'ChatRoom',
         component: () => import('@/views/chat/ChatRoomView.vue'),
         meta: { title: '聊天室', requireAuth: true }
+      },
+      {
+        path: 'ai-chat',
+        name: 'AiChat',
+        component: () => import('@/views/ai/AiChatView.vue'),
+        meta: { title: 'AI 伙伴', requireAuth: true }
       },
       {
         path: 'match',
@@ -86,6 +92,12 @@ const routes = [
         meta: { title: '用户主页', requireAuth: true }
       }
     ]
+  },
+  {
+    path: '/ai-call',
+    name: 'AiCall',
+    component: () => import('@/views/ai/AiCallView.vue'),
+    meta: { title: '视频通话', requireAuth: true }
   },
   {
     path: '/:pathMatch(.*)*',

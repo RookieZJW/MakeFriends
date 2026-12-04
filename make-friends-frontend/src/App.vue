@@ -22,14 +22,34 @@ import { useUserStore } from '@/stores/user'
 import { heartbeat } from '@/api/user'
 
 let timer = null
+let backoff = 0  // 连续失败时指数退避，避免把后端打挂，也避免 Nginx 触发连接关闭
+let failCount = 0
 
 async function tickHeartbeat() {
   const userStore = useUserStore()
-  if (!userStore.token) return
+  // 登录态缺失：暂停调度（等用户登录成功后路由切换会重新触发，这里只清退避）
+  if (!userStore.token) {
+    failCount = 0
+    backoff = 0
+    return
+  }
+  // 浏览器离线：跳过本轮不发请求
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+  // 连续失败退避：1 次失败→隔 1 轮，2 次→隔 3 轮，3 次+→隔 7 轮（约 2~4 分钟）再试
+  if (backoff > 0) {
+    backoff -= 1
+    return
+  }
   try {
     await heartbeat()
+    failCount = 0
+    backoff = 0
   } catch (e) {
-    // 静默
+    failCount += 1
+    if (failCount >= 3) backoff = 7
+    else if (failCount === 2) backoff = 3
+    else backoff = 1
+    // 完全静默，不弹 toast —— 心跳失败本身不需要打扰用户
   }
 }
 

@@ -43,3 +43,8 @@ Thumbs.db
 .env.local
 *.bak
 *.pyc
+
+# --- AutoDL 部署：实例密钥与调试素材不入库 ---
+deploy/autodl/env.sh
+deploy/autodl/*.png
+deploy/autodl/*.pkl

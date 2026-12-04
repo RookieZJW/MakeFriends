@@ -251,6 +251,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void updateChatTheme(String themeId) {
+        if (themeId == null || !themeId.matches("[a-z]{1,20}")) {
+            throw new IllegalArgumentException("主题标识不合法");
+        }
+        Long myId = StpUtil.getLoginIdAsLong();
+        // 只更新 chat_theme 一列，避免覆盖并发修改的其他资料
+        User patch = new User();
+        patch.setId(myId);
+        patch.setChatTheme(themeId);
+        userMapper.updateById(patch);
+    }
+
+    @Override
     public boolean isUserOnline(Long userId) {
         if (userId == null) return false;
         User u = userMapper.selectById(userId);
@@ -294,6 +307,8 @@ public class UserServiceImpl implements UserService {
         vo.setOnline(isUserOnline(user.getId()));
         // 查别人信息时，不泄露自己的 onlineStatus 详细值
         vo.setOnlineStatus(null);
+        // 主题皮肤属于个人偏好，仅在 /user/me 返回
+        vo.setChatTheme(null);
         return vo;
     }
 

@@ -20,23 +20,32 @@
         </button>
       </div>
 
-      <!-- 动态列表 -->
-      <div class="dynamic-list" v-loading="loading" v-infinite-scroll="loadMore" :infinite-scroll-disabled="!hasMore || loading" :infinite-scroll-distance="100">
-        <DynamicCard
-          v-for="d in list"
-          :key="d.id"
-          :data="d"
-          @deleted="onDeleted"
-        />
-      </div>
+      <!-- 动态列表：用 el-scrollbar infinite-scroll 替代已弃用的 v-infinite-scroll 指令 -->
+      <el-scrollbar
+        v-loading="loading"
+        class="dynamic-scrollbar"
+        :height="'calc(100vh - 320px)'"
+        @infinite-scroll="loadMore"
+        :infinite-scroll-distance="100"
+        :infinite-scroll-disabled="!hasMore || loading"
+      >
+        <div class="dynamic-list">
+          <DynamicCard
+            v-for="d in list"
+            :key="d.id"
+            :data="d"
+            @deleted="onDeleted"
+          />
+        </div>
 
-      <div v-if="loading" class="loading-tip">加载中...</div>
-      <div v-else-if="!hasMore && list.length" class="loading-tip">— 已经到底啦 —</div>
+        <div v-if="loading" class="loading-tip">加载中...</div>
+        <div v-else-if="!hasMore && list.length" class="loading-tip">— 已经到底啦 —</div>
 
-      <div v-if="!loading && list.length === 0" class="empty-state">
-        <div class="empty-emoji">📭</div>
-        <p>广场还很安静，来发布第一条动态吧~</p>
-      </div>
+        <div v-if="!loading && list.length === 0" class="empty-state">
+          <div class="empty-emoji">📭</div>
+          <p>广场还很安静，来发布第一条动态吧~</p>
+        </div>
+      </el-scrollbar>
     </div>
 
     <!-- 悬浮发布按钮 -->
@@ -194,8 +203,20 @@ onMounted(() => {
   }
 }
 
+.dynamic-scrollbar {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4px;
+}
+
+.dynamic-scrollbar :deep(.el-scrollbar__wrap) {
+  overflow-x: hidden !important;
+}
+
 .dynamic-list {
   min-height: 200px;
+  padding-right: 4px;
 }
 
 .loading-tip {
@@ -259,6 +280,7 @@ onMounted(() => {
   .page-title { font-size: 19px; gap: 8px; .bar { height: 18px; width: 4px; } }
   .page-sub { font-size: 13px; padding-left: 12px; }
   .tab-bar .tab { padding: 8px 14px; font-size: 13px; flex-shrink: 0; }
+  .dynamic-scrollbar { height: calc(100vh - 260px) !important; }
   .dynamic-list {
     grid-template-columns: 1fr 1fr !important;
     gap: 10px !important;

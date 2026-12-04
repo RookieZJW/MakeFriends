@@ -6,7 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -97,6 +99,29 @@ public class GlobalExceptionHandler {
         log.warn("[RL-R4J] Resilience4j RateLimiter 触发: {}", e.getMessage());
         return Result.fail(429, "系统繁忙，请求被限流，请稍后重试");
     }
+    /**
+     * 路径变量类型不匹配：例如把 "heartbeat" 字符串传给期望 Long 的 @PathVariable，
+     * 统一返回 400 友好信息而不是 500 系统异常
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        String name = e.getName() != null ? e.getName() : "参数";
+        String required = e.getRequiredType() != null ? e.getRequiredType().getSimpleName() : "目标类型";
+        log.warn("路径/参数类型不匹配: name={} required={} value={}", name, required, e.getValue());
+        return Result.fail(400, name + " 类型错误，期望 " + required);
+    }
+
+    /**
+     * HTTP 方法不支持：例如给 POST 心跳接口发 GET，避免前端看到 500 红色提示认为挂了
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    public Result<Void> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        log.warn("HTTP 方法不支持: method={} supported={}", e.getMethod(), e.getSupportedHttpMethods());
+        return Result.fail(405, "请求方法不支持: " + e.getMethod());
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public Result<Void> handleRuntimeException(RuntimeException e) {
         log.error("运行时异常: ", e);

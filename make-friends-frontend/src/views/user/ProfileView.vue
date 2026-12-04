@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="profile-view" v-loading="loading">
     <!-- ============ Hero Section ============ -->
     <section class="hero">
@@ -305,8 +305,8 @@ onMounted(async () => {
     content: '';
     position: absolute;
     left: 0; right: 0; bottom: -1px;
-    height: 60px;
-    background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 28, 0.9) 100%);
+    height: 80px;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 28, 0.7) 50%, rgba(10, 12, 28, 1) 100%);
     pointer-events: none;
     z-index: 2;
   }
@@ -316,31 +316,35 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   height: 340px;
-  background: linear-gradient(145deg, #ffc3e0 0%, #d4b5ff 50%, #a855f7 100%);
+  background: 
+    radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(11, 16, 32, 0.95) 60%, rgba(10, 12, 28, 0.98) 100%);
   overflow: hidden;
 }
 
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
+  filter: blur(80px);
+  opacity: 0.35;
 }
 .blob-1 {
   width: 320px; height: 320px;
-  background: #ff6b9d;
+  background: rgba(139, 92, 246, 0.6);
   top: -80px; left: -60px;
   animation: floatBlob1 12s ease-in-out infinite;
 }
 .blob-2 {
   width: 260px; height: 260px;
-  background: #f0abfc;
+  background: rgba(6, 182, 212, 0.5);
   top: -40px; right: -40px;
   animation: floatBlob2 14s ease-in-out infinite;
 }
 .blob-3 {
   width: 200px; height: 200px;
-  background: #818cf8;
+  background: rgba(236, 72, 153, 0.45);
   bottom: -60px; left: 30%;
   animation: floatBlob3 16s ease-in-out infinite;
 }
@@ -362,9 +366,10 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.5;
 }
 
 .hero-content {
@@ -387,9 +392,9 @@ onMounted(async () => {
   position: absolute;
   inset: -12px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ff6b9d, #a855f7, #818cf8);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(6, 182, 212, 0.7), rgba(236, 72, 153, 0.6));
   z-index: -1;
-  opacity: 0.55;
+  opacity: 0.5;
   animation: glow 4s ease-in-out infinite;
 }
 
@@ -465,7 +470,7 @@ onMounted(async () => {
 .tag-gender.male { background: rgba(59, 130, 246, 0.85); }
 .tag-gender.female { background: rgba(236, 72, 153, 0.85); }
 .tag-gender.secret { background: rgba(148, 163, 184, 0.85); }
-.tag-age { background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.4); }
+.tag-age { background: rgba(22, 26, 52, 0.65); border: 1px solid rgba(139, 92, 246, 0.4); }
 
 .signature {
   margin: 0 0 12px;
@@ -487,15 +492,15 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   padding: 5px 14px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(22, 26, 52, 0.65);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.3);
   border-radius: 999px;
   font-size: 12.5px;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.9);
   font-weight: 500;
 
-  .el-icon { font-size: 13px; }
+  .el-icon { font-size: 13px; color: #a855f7; }
 }
 
 /* Hero Actions */

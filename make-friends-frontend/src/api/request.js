@@ -51,7 +51,24 @@ service.interceptors.response.use(
     return res
   },
   (error) => {
+    // 1) 心跳 / 轮询类接口：如果 URL 命中关键字，统一静默，不弹 toast
+    //    避免网络抖动 / 电脑休眠唤醒时，Nginx 先断连（ERR_CONNECTION_CLOSED）
+    //    被 ElMessage 弹成一堆红色错误吓用户
+    const url = (error.config && error.config.url) || ''
+    const silentUrls = ['/user/heartbeat', '/user/chat-theme', '/chat/unread-count', '/ws', 'cdn-cgi/rum']
+    const isSilent = silentUrls.some((u) => url.includes(u))
+
     const status = error.response && error.response.status
+
+    // 2) 网络层断开（无 response）：统一判定为离线/抖动，非用户强报错场景
+    const isNetworkBreak = !status && (
+      (error.code === 'ECONNABORTED') ||
+      (error.code === 'ERR_NETWORK') ||
+      (error.message && (error.message.includes('timeout') || error.message.includes('Network Error') || error.message.includes('CONNECTION_CLOSED')))
+    )
+
+    if (isSilent) return Promise.reject(error)
+
     if (status === 401) {
       ElMessage.error('登录已过期，请重新登录')
       localStorage.removeItem('token')
@@ -61,9 +78,10 @@ service.interceptors.response.use(
       ElMessage.error('请求的资源不存在')
     } else if (status >= 500) {
       ElMessage.error('服务器开小差了，请稍后再试')
-    } else {
+    } else if (!isNetworkBreak) {
       ElMessage.error(error.message || '网络异常')
     }
+    // isNetworkBreak 为 true 时也静默（用户没网/刚唤醒电脑，不骚扰）
     return Promise.reject(error)
   }
 )

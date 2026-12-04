@@ -1,4 +1,4 @@
-﻿from dotenv import load_dotenv
+from dotenv import load_dotenv
 load_dotenv()
 
 import os
@@ -23,6 +23,32 @@ class Settings:
         self.REDIS_PASSWORD = pwd if pwd else None
         self.REDIS_DB = int(os.getenv("REDIS_DB", "1"))
         self.CACHE_TTL_MATCH = int(os.getenv("CACHE_TTL_MATCH", "3600"))
+        self.MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
+        self.MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
+        self.MYSQL_USER = os.getenv("MYSQL_USER", "root")
+        self.MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
+        self.MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "make_friends")
+
+        # ========== 语音合成 ==========
+        # 空值=自动（配置了 VOLC_API_KEY 用火山引擎，否则用本地 SAPI）
+        self.TTS_PROVIDER = os.getenv("TTS_PROVIDER", "").strip().lower()
+        self.VOLC_API_KEY = os.getenv("VOLC_API_KEY", "").strip()
+        self.VOLC_RESOURCE_ID = os.getenv("VOLC_RESOURCE_ID", "seed-tts-2.0").strip()
+        # 音色 ID 可在火山引擎控制台 > 音色库 复制后填入
+        self.VOLC_SPEAKER_FEMALE = os.getenv("VOLC_SPEAKER_FEMALE", "zh_female_vv_uranus_bigtts").strip()
+        self.VOLC_SPEAKER_MALE = os.getenv("VOLC_SPEAKER_MALE", "").strip()
+
+        # ========== AI 生图（火山方舟 Ark：豆包文生图） ==========
+        self.ARK_API_KEY = os.getenv("ARK_API_KEY", "").strip()
+        self.ARK_BASE_URL = os.getenv("ARK_BASE_URL", "https://ark.cn-beijing.volces.com/api/v3").strip().rstrip("/")
+        # 可填模型名（doubao-seedream-5-0-pro-260628）或控制台的推理接入点（ep-xxx）
+        self.ARK_IMAGE_MODEL = os.getenv("ARK_IMAGE_MODEL", "doubao-seedream-5-0-pro-260628").strip()
+
+        # ========== 数字人（LiveTalking on AutoDL） ==========
+        # 例：https://u39-b3fb-39a640fd.nmb2.seetacloud.com:8443
+        self.LIVA_PUBLIC_BASE = os.getenv("LIVA_PUBLIC_BASE", "").strip().rstrip("/")
+        self.LIVA_SESSION_ID = os.getenv("LIVA_SESSION_ID", "0").strip()
+        self.LIVA_VOICE = os.getenv("LIVA_VOICE", "zh_female_qinqienv_uranus_bigtts").strip()
 
 
 @lru_cache

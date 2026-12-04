@@ -25,7 +25,7 @@ public class UserMatchController {
         this.userMatchService = userMatchService;
     }
 
-    @PostMapping("/like/{userId}")
+    @PostMapping("/like/{userId:\\d+}")
     public Result<Map<String, Object>> likeUser(@PathVariable Long userId) {
         boolean matched = userMatchService.likeUser(userId);
         Map<String, Object> result = new HashMap<>();
@@ -34,13 +34,13 @@ public class UserMatchController {
         return Result.ok(result);
     }
 
-    @DeleteMapping("/unlike/{userId}")
+    @DeleteMapping("/unlike/{userId:\\d+}")
     public Result<Void> unlikeUser(@PathVariable Long userId) {
         userMatchService.unlikeUser(userId);
         return Result.ok();
     }
 
-    @GetMapping("/status/{userId}")
+    @GetMapping("/status/{userId:\\d+}")
     public Result<Map<String, Integer>> getMatchStatus(@PathVariable Long userId) {
         Integer status = userMatchService.getMatchStatus(userId);
         Map<String, Integer> result = new HashMap<>();
