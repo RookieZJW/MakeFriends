@@ -1,12 +1,6 @@
 <template>
   <div class="register-page">
-    <!-- 装饰性浮动圆形 -->
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="blob blob-4"></div>
-
-    <!-- 注册卡片 -->
+    <!-- 注册卡片（背景透出 App.vue 的全局动态背景） -->
     <div class="register-card">
       <div class="brand">
         <div class="brand-logo">♡</div>
@@ -359,49 +353,10 @@ async function onRegister() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #c4a8ff 0%, #ff9ec4 100%);
+  /* 背景透明：透出 App.vue 的全局动态背景，保持全站视觉统一 */
+  background: transparent;
   overflow: hidden;
   padding: 30px 20px;
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(8px);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: floatMove 9s ease-in-out infinite;
-}
-.blob-1 {
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0) 70%);
-  top: 6%;
-  right: 8%;
-}
-.blob-2 {
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, #ffd1e8 0%, rgba(255, 209, 232, 0) 70%);
-  bottom: 10%;
-  left: 10%;
-  animation-delay: 1.5s;
-}
-.blob-3 {
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(circle, #e9d5ff 0%, rgba(233, 213, 255, 0) 70%);
-  top: 30%;
-  left: 22%;
-  animation-delay: 3s;
-}
-.blob-4 {
-  width: 90px;
-  height: 90px;
-  background: radial-gradient(circle, #ffe4f1 0%, rgba(255, 228, 241, 0) 70%);
-  bottom: 28%;
-  right: 24%;
-  animation-delay: 4.5s;
 }
 
 .register-card {
@@ -437,7 +392,7 @@ async function onRegister() {
     height: 60px;
     margin: 0 auto 10px;
     border-radius: 18px;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -466,16 +421,16 @@ async function onRegister() {
   .gender-opt {
     font-weight: 600;
     &.female {
-      color: #ec4899;
+      color: #FF7A9A;
     }
     &.male {
-      color: #3b82f6;
+      color: #4C6FFF;
     }
   }
 }
 
 .protocol {
-  color: #a855f7;
+  color: #7C6EF0;
   &:hover {
     text-decoration: underline;
   }
@@ -486,7 +441,7 @@ async function onRegister() {
   height: 48px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+  background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -524,7 +479,7 @@ async function onRegister() {
   color: #8a8a9a;
 
   .link {
-    color: #ff4f8b;
+    color: #F26084;
     font-weight: 600;
     &:hover {
       text-decoration: underline;
@@ -537,14 +492,14 @@ async function onRegister() {
   z-index: 2;
   margin-top: 24px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
+  color: #8B94AA;
 }
 
 .pwd-toggle {
   cursor: pointer;
   color: #aaa;
   &:hover {
-    color: #ff4f8b;
+    color: #F26084;
   }
 }
 
@@ -630,12 +585,12 @@ async function onRegister() {
   box-sizing: border-box !important;
   border-radius: 20px !important;
   padding: 0 !important;
-  background: linear-gradient(180deg, #0F172A 0%, #131430 100%);
-  border: 1px solid rgba(148,163,184,0.12) !important;
+  background: linear-gradient(180deg, #F6F8FD 0%, #F4F7FD 100%);
+  border: 1px solid rgba(76, 111, 255, 0.12) !important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.06),
-    0 24px 64px rgba(6,182,212,0.22),
-    0 18px 42px rgba(139,92,246,0.20);
+    0 24px 64px rgba(56, 189, 248,0.22),
+    0 18px 42px rgba(124, 110, 240,0.20);
 }
 .el-dialog.protocol-dialog .el-dialog__header {
   padding: 0 !important;
@@ -656,7 +611,7 @@ async function onRegister() {
 }
 .el-dialog.protocol-dialog .el-dialog__body::-webkit-scrollbar { width: 8px; background: transparent; }
 .el-dialog.protocol-dialog .el-dialog__body::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #c084fc 0%, #f472b6 100%);
+  background: linear-gradient(180deg, #c084fc 0%, #FF8FA8 100%);
   border-radius: 4px; min-height: 40px;
 }
 
@@ -664,22 +619,22 @@ async function onRegister() {
 .proto-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 28px;
-  background: linear-gradient(135deg, rgba(6,182,212,0.14) 0%, rgba(236,72,153,0.12) 100%);
-  border-bottom: 1px solid rgba(148,163,184,0.08);
+  background: linear-gradient(135deg, rgba(56, 189, 248,0.14) 0%, rgba(255, 122, 154,0.12) 100%);
+  border-bottom: 1px solid rgba(76, 111, 255, 0.08);
 }
-.proto-header .proto-title { font-size: 18px; font-weight: 700; color: #F1F5F9; font-family: var(--meeture-font-display); }
+.proto-header .proto-title { font-size: 18px; font-weight: 700; color: #1F2A44; font-family: var(--meeture-font-display); }
 .proto-header .proto-close {
   width: 32px; height: 32px; border: none; border-radius: 50%;
-  background: rgba(168,85,247,0.1); color: #a855f7;
+  background: rgba(168,85,247,0.1); color: #7C6EF0;
   font-size: 20px; line-height: 1; cursor: pointer;
   transition: all 0.2s;
 }
-.proto-header .proto-close:hover { background: #a855f7; color: #fff; }
+.proto-header .proto-close:hover { background: #7C6EF0; color: #fff; }
 
 /* 正文 */
 .proto-body {
   padding-top: 18px;
-  color: #CBD5E1;
+  color: #5B6580;
   line-height: 1.75;
   font-size: 14px;
 }
@@ -693,19 +648,19 @@ async function onRegister() {
 }
 .proto-body .proto-important-box {
   padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(245,158,11,0.22) 0%, rgba(236,72,153,0.20) 100%);
+  background: linear-gradient(135deg, rgba(245,158,11,0.22) 0%, rgba(255, 122, 154,0.20) 100%);
   border-left: 4px solid #F59E0B;
   border-radius: 10px;
   font-size: 13px;
-  color: #FDE68A;
+  color: #92610A;
   margin-bottom: 18px;
 }
 .proto-body .proto-h3 {
   font-size: 16px; font-weight: 700;
-  color: #67E8F9;
+  color: #3BB6E0;
   margin: 22px 0 10px;
   padding-left: 10px;
-  border-left: 4px solid #EC4899;
+  border-left: 4px solid #FF7A9A;
   line-height: 1.3;
 }
 .proto-body .proto-p {
@@ -729,16 +684,16 @@ async function onRegister() {
   left: 0; top: 10px;
   width: 8px; height: 8px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  background: linear-gradient(135deg, #7C6EF0 0%, #FF7A9A 100%);
   box-shadow: 0 0 0 3px rgba(168,85,247,0.12);
 }
 .proto-body .proto-bottom-tip {
   margin-top: 26px;
   padding: 14px 18px;
   text-align: center;
-  background: linear-gradient(135deg, rgba(6,182,212,0.16) 0%, rgba(236,72,153,0.16) 100%);
+  background: linear-gradient(135deg, rgba(56, 189, 248,0.16) 0%, rgba(255, 122, 154,0.16) 100%);
   border-radius: 12px;
-  color: #C4B5FD;
+  color: #8B7CF6;
   font-weight: 500;
   font-size: 13.5px;
 }

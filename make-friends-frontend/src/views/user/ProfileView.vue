@@ -97,7 +97,7 @@
           inline-prompt
           :loading="statusLoading"
           @change="onToggleInvisible"
-          style="--el-switch-on-color: #a855f7; --el-switch-off-color: #22c55e;"
+          style="--el-switch-on-color: #7C6EF0; --el-switch-off-color: #22c55e;"
         />
       </div>
 
@@ -185,7 +185,7 @@ const statCards = computed(() => [
     icon: Document,
     label: '动态',
     value: stats.dynamic,
-    iconBg: 'linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%)',
+    iconBg: 'linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%)',
     trend: null
   },
   {
@@ -193,7 +193,7 @@ const statCards = computed(() => [
     icon: StarFilled,
     label: '我喜欢的',
     value: stats.likeCount,
-    iconBg: 'linear-gradient(135deg, #f472b6 0%, #c084fc 100%)',
+    iconBg: 'linear-gradient(135deg, #FF8FA8 0%, #c084fc 100%)',
     trend: null
   },
   {
@@ -201,7 +201,7 @@ const statCards = computed(() => [
     icon: UserFilled,
     label: '被喜欢',
     value: stats.likedCount,
-    iconBg: 'linear-gradient(135deg, #fb923c 0%, #f472b6 100%)',
+    iconBg: 'linear-gradient(135deg, #fb923c 0%, #FF8FA8 100%)',
     trend: null
   },
   {
@@ -279,7 +279,10 @@ async function onToggleInvisible(val) {
 }
 
 onMounted(async () => {
-  if (!userStore.userInfo) {
+  // 每次进入个人中心都刷新用户信息，避免登录缓存的昵称/签名与数据库不一致
+  if (userStore.fetchUserInfo) {
+    try { await userStore.fetchUserInfo() } catch (err) {}
+  } else if (!userStore.userInfo) {
     await userStore.fetchUserInfo()
   }
   syncOnlineStatus()
@@ -296,17 +299,19 @@ onMounted(async () => {
 /* ============ Hero ============ */
 .hero {
   position: relative;
-  position: relative;
   overflow: hidden;
   padding: 0;
-  margin-bottom: 28px;
+  max-width: 960px;
+  margin: 0 auto 28px;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px -20px rgba(76, 111, 255, 0.28);
 
   &::after {
     content: '';
     position: absolute;
     left: 0; right: 0; bottom: -1px;
     height: 80px;
-    background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 28, 0.7) 50%, rgba(10, 12, 28, 1) 100%);
+    background: linear-gradient(180deg, transparent 0%, rgba(246, 248, 253, 0.7) 50%, rgba(246, 248, 253, 1) 100%);
     pointer-events: none;
     z-index: 2;
   }
@@ -317,10 +322,10 @@ onMounted(async () => {
   inset: 0;
   height: 340px;
   background: 
-    radial-gradient(ellipse at 20% 30%, rgba(139, 92, 246, 0.22) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
-    linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(11, 16, 32, 0.95) 60%, rgba(10, 12, 28, 0.98) 100%);
+    radial-gradient(ellipse at 20% 30%, rgba(124, 110, 240, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 80%, rgba(255, 122, 154, 0.12) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 253, 0.95) 60%, rgba(246, 248, 253, 0.98) 100%);
   overflow: hidden;
 }
 
@@ -332,19 +337,19 @@ onMounted(async () => {
 }
 .blob-1 {
   width: 320px; height: 320px;
-  background: rgba(139, 92, 246, 0.6);
+  background: rgba(124, 110, 240, 0.6);
   top: -80px; left: -60px;
   animation: floatBlob1 12s ease-in-out infinite;
 }
 .blob-2 {
   width: 260px; height: 260px;
-  background: rgba(6, 182, 212, 0.5);
+  background: rgba(56, 189, 248, 0.5);
   top: -40px; right: -40px;
   animation: floatBlob2 14s ease-in-out infinite;
 }
 .blob-3 {
   width: 200px; height: 200px;
-  background: rgba(236, 72, 153, 0.45);
+  background: rgba(255, 122, 154, 0.45);
   bottom: -60px; left: 30%;
   animation: floatBlob3 16s ease-in-out infinite;
 }
@@ -366,8 +371,8 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(124, 110, 240, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
   background-size: 40px 40px;
   opacity: 0.5;
 }
@@ -380,6 +385,7 @@ onMounted(async () => {
   gap: 28px;
   align-items: end;
   padding-bottom: 32px;
+  max-width: 100%;
 }
 
 /* Avatar */
@@ -392,7 +398,7 @@ onMounted(async () => {
   position: absolute;
   inset: -12px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.8), rgba(6, 182, 212, 0.7), rgba(236, 72, 153, 0.6));
+  background: linear-gradient(135deg, rgba(124, 110, 240, 0.8), rgba(56, 189, 248, 0.7), rgba(255, 122, 154, 0.6));
   z-index: -1;
   opacity: 0.5;
   animation: glow 4s ease-in-out infinite;
@@ -404,9 +410,9 @@ onMounted(async () => {
 }
 
 .avatar {
-  border: 4px solid rgba(139, 92, 246, 0.5);
+  border: 4px solid rgba(124, 110, 240, 0.5);
   box-shadow: 0 12px 40px rgba(168, 85, 247, 0.45);
-  background: rgba(22, 26, 52, 0.75);
+  background: rgba(238, 242, 252, 0.75);
   transition: transform 0.3s ease;
   &:hover { transform: scale(1.03); }
 }
@@ -416,7 +422,7 @@ onMounted(async () => {
   bottom: 4px; right: 4px;
   width: 24px; height: 24px;
   border-radius: 50%;
-  background: rgba(22, 26, 52, 0.75);
+  background: rgba(238, 242, 252, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -453,9 +459,9 @@ onMounted(async () => {
 .nickname {
   font-size: 28px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   margin: 0;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  text-shadow: none;
   letter-spacing: 0.5px;
 }
 
@@ -468,17 +474,17 @@ onMounted(async () => {
   backdrop-filter: blur(8px);
 }
 .tag-gender.male { background: rgba(59, 130, 246, 0.85); }
-.tag-gender.female { background: rgba(236, 72, 153, 0.85); }
-.tag-gender.secret { background: rgba(148, 163, 184, 0.85); }
-.tag-age { background: rgba(22, 26, 52, 0.65); border: 1px solid rgba(139, 92, 246, 0.4); }
+.tag-gender.female { background: rgba(255, 122, 154, 0.85); }
+.tag-gender.secret { background: rgba(76, 111, 255, 0.85); }
+.tag-age { background: #EEF2FC; border: 1px solid rgba(124, 110, 240, 0.3); color: #7C6EF0 !important; }
 
 .signature {
   margin: 0 0 12px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #5B6580;
   line-height: 1.6;
   max-width: 520px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  text-shadow: none;
 }
 
 .info-chips {
@@ -492,15 +498,15 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   padding: 5px 14px;
-  background: rgba(22, 26, 52, 0.65);
+  background: rgba(238, 242, 252, 0.65);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  border: 1px solid rgba(124, 110, 240, 0.3);
   border-radius: 999px;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #5B6580;
   font-weight: 500;
 
-  .el-icon { font-size: 13px; color: #a855f7; }
+  .el-icon { font-size: 13px; color: #7C6EF0; }
 }
 
 /* Hero Actions */
@@ -524,21 +530,21 @@ onMounted(async () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &.btn-primary {
-    background: rgba(22, 26, 52, 0.75);
-    color: #a855f7;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    background: var(--meeture-gradient);
+    color: #fff;
+    box-shadow: 0 6px 18px -8px rgba(76, 111, 255, 0.6);
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 10px 24px -8px rgba(76, 111, 255, 0.7);
     }
   }
   &.btn-secondary {
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: #fff;
+    color: var(--meeture-primary);
+    border: 1px solid #DDE5FB;
     backdrop-filter: blur(10px);
     &:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: #F4F7FF;
       transform: translateY(-2px);
     }
   }
@@ -553,14 +559,14 @@ onMounted(async () => {
 }
 
 .stat-card {
-  background: rgba(22, 26, 52, 0.82);
+  background: rgba(238, 242, 252, 0.82);
   border-radius: 16px;
   padding: 20px 18px;
   display: flex;
   align-items: center;
   gap: 14px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(124, 110, 240, 0.18);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -599,27 +605,27 @@ onMounted(async () => {
 .stat-value {
   font-size: 24px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   line-height: 1.1;
 }
 
 .stat-label {
   margin-top: 2px;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #8B94AA;
   font-weight: 500;
 }
 
 /* ============ Status Panel ============ */
 .status-panel {
-  background: rgba(22, 26, 52, 0.82);
+  background: rgba(238, 242, 252, 0.82);
   border-radius: 16px;
   padding: 16px 22px;
   display: flex;
   align-items: center;
   gap: 18px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(124, 110, 240, 0.18);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   margin-bottom: 32px;
@@ -663,12 +669,12 @@ onMounted(async () => {
 .status-title {
   font-size: 15px;
   font-weight: 700;
-  color: #fff;
+  color: #1F2A44;
 }
 
 .status-desc {
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #8B94AA;
   margin-top: 2px;
 }
 
@@ -696,13 +702,13 @@ onMounted(async () => {
   width: 4px;
   height: 22px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #ff6b9d, #a855f7);
+  background: linear-gradient(180deg, #FF7A9A, #7C6EF0);
 }
 
 .section-title {
   font-size: 20px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   margin: 0;
 }
 
@@ -714,7 +720,7 @@ onMounted(async () => {
   height: 22px;
   padding: 0 8px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #ff6b9d, #a855f7);
+  background: linear-gradient(135deg, #FF7A9A, #7C6EF0);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -726,11 +732,11 @@ onMounted(async () => {
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: #a855f7;
+  color: #7C6EF0;
   transition: all 0.2s;
   text-decoration: none;
   &:hover {
-    color: #c4b5fd;
+    color: #8B7CF6;
     gap: 7px;
   }
   .el-icon { font-size: 14px; }
@@ -745,11 +751,17 @@ onMounted(async () => {
 /* Empty State */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
+  padding: 40px 24px;
+  margin: 8px auto;
+  max-width: 460px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+  border: 1px solid #EDF0F8;
+  border-radius: 20px;
+  box-shadow: 0 10px 34px -18px rgba(76, 111, 255, 0.28);
 
   .empty-text {
-    margin: 16px 0 20px;
-    color: rgba(255, 255, 255, 0.7);
+    margin: 14px 0 18px;
+    color: #8B94AA;
     font-size: 14px;
   }
 }
@@ -767,7 +779,7 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(255, 107, 157, 0.2) 100%);
+  background: linear-gradient(135deg, rgba(124, 110, 240, 0.25) 0%, rgba(255, 107, 157, 0.2) 100%);
 }
 
 .empty-emoji {

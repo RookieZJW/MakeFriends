@@ -1,21 +1,15 @@
-﻿<template>
+<template>
   <div class="login-page">
-    <!-- 装饰性浮动圆形 -->
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="blob blob-4"></div>
-
-    <!-- 登录卡片 -->
+    <!-- 登录卡片（背景透出 App.vue 的全局动态背景） -->
     <div class="login-card">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 36 36" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="meetureLoginGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#06B6D4"/>
-                <stop offset="50%" stop-color="#8B5CF6"/>
-                <stop offset="100%" stop-color="#EC4899"/>
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="50%" stop-color="#7C6EF0"/>
+                <stop offset="100%" stop-color="#FF7A9A"/>
               </linearGradient>
             </defs>
             <path d="M8 26 V11 L13.5 22 L18 11 L22.5 22 L28 11 V26" stroke="url(#meetureLoginGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -136,50 +130,10 @@ async function onLogin() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ff9ec4 0%, #c4a8ff 100%);
+  /* 背景透明：透出 App.vue 的全局动态背景，保持全站视觉统一 */
+  background: transparent;
   overflow: hidden;
   padding: 20px;
-}
-
-// 装饰浮动圆形
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(8px);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: floatMove 9s ease-in-out infinite;
-}
-.blob-1 {
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0) 70%);
-  top: 8%;
-  left: 10%;
-}
-.blob-2 {
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, #ffd1e8 0%, rgba(255, 209, 232, 0) 70%);
-  bottom: 12%;
-  right: 12%;
-  animation-delay: 1.5s;
-}
-.blob-3 {
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(circle, #e9d5ff 0%, rgba(233, 213, 255, 0) 70%);
-  top: 20%;
-  right: 22%;
-  animation-delay: 3s;
-}
-.blob-4 {
-  width: 90px;
-  height: 90px;
-  background: radial-gradient(circle, #ffe4f1 0%, rgba(255, 228, 241, 0) 70%);
-  bottom: 25%;
-  left: 22%;
-  animation-delay: 4.5s;
 }
 
 .login-card {
@@ -187,16 +141,16 @@ async function onLogin() {
   z-index: 2;
   width: 100%;
   max-width: 420px;
-  background: rgba(15, 23, 42, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(26px);
-  backdrop-filter: saturate(180%) blur(26px);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: saturate(160%) blur(22px);
+  backdrop-filter: saturate(160%) blur(22px);
+  border: 1px solid #EDF0F8;
   border-radius: 24px;
   padding: 44px 40px 36px;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.06),
-    0 30px 80px -18px rgba(6,182,212,0.28),
-    0 18px 50px -14px rgba(139,92,246,0.30);
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    0 30px 70px -24px rgba(76, 111, 255,0.24),
+    0 18px 44px -18px rgba(255, 122, 154,0.22);
   animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -220,21 +174,21 @@ async function onLogin() {
     height: 64px;
     margin: 0 auto 12px;
     border-radius: 20px;
-    background: linear-gradient(135deg, rgba(6,182,212,0.22) 0%, rgba(139,92,246,0.24) 55%, rgba(236,72,153,0.22) 100%);
-    border: 1px solid rgba(148,163,184,0.12);
+    background: var(--meeture-gradient);
+    border: 1px solid rgba(76, 111, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.06),
-      0 12px 30px -10px rgba(6,182,212,0.45),
-      0 10px 24px -12px rgba(236,72,153,0.45);
+      inset 0 1px 0 rgba(255,255,255,0.2),
+      0 12px 30px -10px rgba(76, 111, 255,0.5),
+      0 10px 24px -12px rgba(255, 122, 154,0.45);
     animation: meeture-glow 2.5s ease-in-out infinite;
   }
   @keyframes meeture-glow {
-    0%,100% { filter: drop-shadow(0 4px 10px rgba(6,182,212,0.5)); transform: scale(1); }
-    50%     { filter: drop-shadow(0 6px 16px rgba(236,72,153,0.6)); transform: scale(1.03); }
+    0%,100% { filter: drop-shadow(0 4px 10px rgba(56, 189, 248,0.5)); transform: scale(1); }
+    50%     { filter: drop-shadow(0 6px 16px rgba(255, 122, 154,0.6)); transform: scale(1.03); }
   }
 
   .brand-title {
@@ -244,12 +198,12 @@ async function onLogin() {
     margin: 0 0 6px;
     font-family: var(--meeture-font-display);
     /* 已经用 gradient-text (全局 Meeture 渐变)，再加一点 shadow 增强对比 */
-    text-shadow: 0 4px 30px rgba(139,92,246,0.28);
+    text-shadow: 0 4px 30px rgba(124, 110, 240,0.28);
   }
 
   .brand-sub {
     font-size: 14px;
-    color: #94A3B8;
+    color: #8B94AA;
     margin: 0;
   }
 }
@@ -262,10 +216,10 @@ async function onLogin() {
   font-size: 13px;
 
   .forget {
-    color: #22D3EE;
+    color: #38BDF8;
     cursor: pointer;
     &:hover {
-      color: #67E8F9;
+      color: #3BB6E0;
       text-decoration: underline;
     }
   }
@@ -276,7 +230,7 @@ async function onLogin() {
   height: 48px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+  background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -326,7 +280,7 @@ async function onLogin() {
   }
   span {
     position: relative;
-    background: rgba(22, 26, 52, 0.75);
+    background: rgba(238, 242, 252, 0.75);
     padding: 0 14px;
   }
 }
@@ -337,7 +291,7 @@ async function onLogin() {
   color: #8a8a9a;
 
   .link {
-    color: #ff4f8b;
+    color: #F26084;
     font-weight: 600;
     &:hover {
       text-decoration: underline;
@@ -350,14 +304,14 @@ async function onLogin() {
   z-index: 2;
   margin-top: 28px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
+  color: #8B94AA;
 }
 
 .pwd-toggle {
   cursor: pointer;
   color: #aaa;
   &:hover {
-    color: #ff4f8b;
+    color: #F26084;
   }
 }
 

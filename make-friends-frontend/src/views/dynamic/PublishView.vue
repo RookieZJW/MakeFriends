@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="publish-view">
     <div class="mf-container">
       <div class="publish-card mf-card">
@@ -168,21 +168,21 @@ async function onPublish() {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   margin: 0 0 6px;
 
   .bar {
     width: 6px;
     height: 24px;
     border-radius: 3px;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
   }
 }
 
 .page-sub {
   margin: 0 0 28px;
   font-size: 14px;
-  color: rgba(255,255,255,0.6);
+  color: #5B6580;
   padding-left: 16px;
 }
 
@@ -231,7 +231,7 @@ async function onPublish() {
 
 .upload-trigger {
   aspect-ratio: 1;
-  border: 2px dashed #e9d5ff;
+  border: 2px dashed #EEE6FF;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -239,7 +239,7 @@ async function onPublish() {
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  color: #a855f7;
+  color: #7C6EF0;
   transition: all 0.25s ease;
   background: #faf5ff;
 
@@ -251,11 +251,11 @@ async function onPublish() {
   }
   .count {
     font-size: 11px;
-    color: rgba(255,255,255,0.5);
+    color: #8B94AA;
   }
 
   &:hover {
-    border-color: #a855f7;
+    border-color: #7C6EF0;
     background: #f3e8ff;
     transform: scale(1.02);
   }
@@ -280,18 +280,18 @@ async function onPublish() {
     padding: 5px 14px;
     border-radius: 999px;
     background: #f5f5f7;
-    color: rgba(255,255,255,0.65);
+    color: #5B6580;
     font-size: 13px;
     cursor: pointer;
     transition: all 0.25s ease;
 
     &:hover {
-      background: rgba(255,255,255,0.08);
-      color: #ff4f8b;
+      background: rgba(76,111,255,0.08);
+      color: #F26084;
     }
 
     &.active {
-      background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+      background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
       color: #fff;
     }
   }

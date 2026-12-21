@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="match-view">
     <div class="mf-container">
       <div class="match-header">
@@ -177,21 +177,21 @@ onActivated(() => {
   gap: 10px;
   font-size: 26px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   margin: 0 0 6px;
 
   .bar {
     width: 6px;
     height: 26px;
     border-radius: 3px;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
   }
 }
 
 .page-sub {
   margin: 0;
   font-size: 14px;
-  color: rgba(255,255,255,0.6);
+  color: #8B94AA;
   padding-left: 16px;
 }
 
@@ -207,7 +207,7 @@ onActivated(() => {
     padding: 9px 22px;
     border: none;
     border-radius: 999px;
-    background: rgba(22, 26, 52, 0.75);
+    background: rgba(238, 242, 252, 0.75);
     color: #6a6a7a;
     font-size: 14px;
     font-weight: 600;
@@ -221,18 +221,18 @@ onActivated(() => {
       padding: 0 6px;
       border-radius: 999px;
       background: #ffeef5;
-      color: #ff4f8b;
+      color: #F26084;
       font-size: 12px;
       line-height: 20px;
       text-align: center;
     }
 
     &:hover {
-      color: #ff4f8b;
+      color: #F26084;
     }
 
     &.active {
-      background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+      background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
       color: #fff;
       box-shadow: 0 6px 16px rgba(255, 107, 157, 0.35);
       .count {
@@ -286,8 +286,8 @@ onActivated(() => {
     color: #fff;
     font-size: 13px;
     font-weight: 700;
-    &.male { background: #3b82f6; }
-    &.female { background: #ec4899; }
+    &.male { background: #4C6FFF; }
+    &.female { background: #FF7A9A; }
   }
 }
 
@@ -303,25 +303,25 @@ onActivated(() => {
     .nickname {
       font-size: 16px;
       font-weight: 700;
-      color: #fff;
+      color: #1F2A44;
     }
     .age {
       font-size: 12px;
-      color: #ff4f8b;
+      color: #F26084;
       font-weight: 600;
     }
   }
 
   .meta {
     font-size: 13px;
-    color: rgba(255,255,255,0.6);
+    color: #7B849B;
     margin-bottom: 6px;
   }
 
   .sig {
     margin: 0;
     font-size: 13px;
-    color: rgba(255,255,255,0.65);
+    color: #8B94AA;
     line-height: 1.5;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -349,7 +349,7 @@ onActivated(() => {
 
   .like-action {
     background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 100%);
-    color: #ff4f8b;
+    color: #F26084;
     box-shadow: inset 0 0 0 1.5px rgba(255, 107, 157, 0.35);
     &:hover {
       transform: translateY(-2px);
@@ -358,7 +358,7 @@ onActivated(() => {
   }
 
   .chat-action {
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
     color: #fff;
     box-shadow: 0 5px 14px rgba(255, 107, 157, 0.3);
     &:hover {
@@ -371,15 +371,25 @@ onActivated(() => {
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  padding: 46px 24px;
+  margin: 18px auto;
+  max-width: 460px;
+  color: #8B94AA;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+  border: 1px solid #EDF0F8;
+  border-radius: 20px;
+  box-shadow: 0 10px 34px -18px rgba(76, 111, 255, 0.28);
 
   .empty-emoji {
-    font-size: 60px;
+    font-size: 48px;
     margin-bottom: 12px;
   }
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
   .mf-btn {
-    margin-top: 16px;
+    margin-top: 18px;
   }
 }
 

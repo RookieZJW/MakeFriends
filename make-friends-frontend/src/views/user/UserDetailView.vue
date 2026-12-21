@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="user-detail-view" v-loading="loading">
     <!-- 封面 + 头像 -->
     <div class="profile-header">
@@ -159,7 +159,7 @@ onMounted(() => {
 
 .cover {
   height: 220px;
-  background: linear-gradient(135deg, #ff9ec4 0%, #c4a8ff 60%, #a855f7 100%);
+  background: linear-gradient(135deg, #EEF2FF 0%, #F3ECFF 55%, #FFE8F0 100%);
   position: relative;
   .cover-mask {
     position: absolute;
@@ -179,7 +179,7 @@ onMounted(() => {
     border: 5px solid #fff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     flex-shrink: 0;
-    background: rgba(22, 26, 52, 0.75);
+    background: rgba(238, 242, 252, 0.75);
   }
 }
 
@@ -196,7 +196,7 @@ onMounted(() => {
     .nickname {
       font-size: 24px;
       font-weight: 800;
-      color: #fff;
+      color: #1F2A44;
       margin: 0;
     }
     .gender-tag, .age-tag {
@@ -206,10 +206,10 @@ onMounted(() => {
       font-weight: 600;
       color: #fff;
     }
-    .gender-tag.male { background: #3b82f6; }
-    .gender-tag.female { background: #ec4899; }
-    .gender-tag.secret { background: #94a3b8; }
-    .age-tag { background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%); }
+    .gender-tag.male { background: #4C6FFF; }
+    .gender-tag.female { background: #FF7A9A; }
+    .gender-tag.secret { background: #8B94AA; }
+    .age-tag { background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%); }
   }
 
   .signature {
@@ -223,7 +223,7 @@ onMounted(() => {
     flex-wrap: wrap;
     gap: 16px;
     font-size: 13px;
-    color: rgba(255,255,255,0.55);
+    color: #7B849B;
     span {
       display: inline-flex;
       align-items: center;
@@ -239,7 +239,7 @@ onMounted(() => {
   flex-shrink: 0;
 
   .mf-btn.liked {
-    background: linear-gradient(135deg, #ff4f8b 0%, #9333ea 100%);
+    background: linear-gradient(135deg, #F26084 0%, #6D5FD8 100%);
   }
   .heart {
     margin-right: 2px;
@@ -253,7 +253,7 @@ onMounted(() => {
   .block-title {
     font-size: 16px;
     font-weight: 700;
-    color: #fff;
+    color: #1F2A44;
     margin: 0 0 14px;
   }
 }
@@ -267,7 +267,7 @@ onMounted(() => {
     padding: 6px 16px;
     border-radius: 999px;
     background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 100%);
-    color: #a855f7;
+    color: #7C6EF0;
     font-size: 13px;
     font-weight: 500;
     box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.15);
@@ -282,13 +282,13 @@ onMounted(() => {
     gap: 10px;
     font-size: 20px;
     font-weight: 800;
-    color: #fff;
+    color: #1F2A44;
     margin: 0;
     .bar {
       width: 5px;
       height: 20px;
       border-radius: 3px;
-      background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+      background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
     }
   }
 }
@@ -296,7 +296,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 50px 0;
-  color: rgba(255,255,255,0.5);
+  color: #8B94AA;
   .empty-emoji {
     font-size: 56px;
     margin-bottom: 12px;

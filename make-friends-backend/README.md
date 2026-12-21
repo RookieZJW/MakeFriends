@@ -1,6 +1,6 @@
 # 搭伴 Backend · 校园互动平台后端 ☕
 
-基于 **Spring Boot 3.3 + Java 17 + MyBatis-Plus + Sa-Token + Redis + Resilience4j + WebSocket** 构建的校园互动平台后端服务。为前端（Vue 3）提供 RESTful API + 实时聊天 WebSocket 双通道。
+基于 **Spring Boot 3.3 + Java 17 + MyBatis-Plus + Sa-Token + Redis + Resilience4j + WebSocket + MinIO** 构建的校园互动平台后端服务。为前端（Vue 3）提供 RESTful API + 实时聊天 WebSocket 双通道，图片统一存储到 MinIO 对象存储。
 
 - 基础路径：`http://localhost:8080/api`
 - Swagger UI：`http://localhost:8080/api/swagger-ui.html`
@@ -24,6 +24,7 @@
 | HikariCP | - | Spring Boot 自带，`maximum-pool-size=50` 高并发登录保护 |
 | MySQL Connector / J | 8.0 | 驱动 MySQL 8，配合 5 张表的复合覆盖索引 |
 | Lombok | - | `@Data / @Builder / @Slf4j` |
+| **MinIO Java SDK** | **8.5.12** | **对象存储：`MinioConfig` 客户端 Bean + 桶初始化 + 公开读策略；`UploadController` 写入 `images/`** |
 | spring-boot-starter-validation | - | `@NotBlank / @Size` 参数校验 + `@Valid` 绑定 `BindingResult` |
 
 ---
@@ -175,7 +176,7 @@ server:
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/makefriends?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8
+    url: jdbc:mysql://localhost:3306/make_friends?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8
     username: root
     password: 请改成你本机的 MySQL 密码
     hikari:
@@ -236,10 +237,20 @@ mf:
     login-fail-window-seconds: 60
     login-lock-seconds: 600
 
-# 文件上传路径
+# 文件上传（MinIO 失败时的本地回退）
 file:
   upload:
-    path: E:/TraePorject/make-friends/uploads/   # 必须是绝对路径！
+    path: ${user.dir}/uploads/
+    url-prefix: /api/files/
+
+# MinIO 对象存储（图片统一存储）
+minio:
+  endpoint: http://localhost:9000       # S3 API 端口；Console 为 9001
+  access-key: admin
+  secret-key: ${MINIO_SECRET_KEY:你的密码}   # 推荐用环境变量
+  bucket: make-friends
+  public-url: http://localhost:9000/make-friends   # 部署时改成实际域名
+  enabled: true
 
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
@@ -268,8 +279,10 @@ sql/
 一键导入：
 
 ```powershell
-mysql -u root -p makefriends < sql/makefriends_schema.sql
-mysql -u root -p makefriends < sql/004_db_indexes.sql
+mysql -u root -p make_friends < sql/makefriends_schema.sql
+mysql -u root -p make_friends < sql/004_db_indexes.sql
+mysql -u root -p make_friends < sql/003_hobby_occupation_dict.sql
+mysql -u root -p make_friends < sql/005_seed_test_users.sql
 ```
 
 ### 9 张实体表 ↔ Entity ↔ Mapper 对照
@@ -307,7 +320,8 @@ com.makefriends
 │   ├── SaTokenConfig.java                   # Sa-Token 拦截 + 3 类路径白名单排除
 │   ├── WebConfig.java                       # CORS + 静态资源 + **GlobalRateLimitFilter 注册(order=0)**
 │   ├── GlobalRateLimitFilter.java           # IP限流拦截器：X-Forwarded-For取真实IP
-│   └── WebSocketConfig.java                 # /ws/chat + HandshakeInterceptor 取 satoken
+│   ├── WebSocketConfig.java                 # /ws/chat + HandshakeInterceptor 取 satoken
+│   └── MinioConfig.java                     # ⭐ MinioClient Bean + 启动确保桶存在 + 公开读策略
 ├── controller (共 10 个)
 │   ├── AuthController                       # register/login/logout；先检查锁定→失败计数→成功清除
 │   ├── UserController                       # me/detail/list/edit；敏感字段（phone/password/status）拦截
@@ -316,7 +330,7 @@ com.makefriends
 │   ├── CommentController                    # 二级评论：findRootId()追溯根，统一挂根节点
 │   ├── LikeController
 │   ├── ChatController                       # sendMessage 单@Transactional + @CircuitBreaker；DELETE会话双删联动
-│   ├── UploadController                     # 上传路径绝对路径；返回URL前缀/api/files/
+│   ├── UploadController                     # 优先写 MinIO images/，失败回退本地 /api/files/
 │   ├── HobbyDictController / OccupationDictController
 ├── service + impl
 │   ├── UserServiceImpl.login                # RateLimitService 锁定先判→失败计数→成功清锁
@@ -409,7 +423,8 @@ WebSocket 上行 JSON：
 - **启动报 "非法字符 \ufeff"** → RedisCacheService.java 等 Java 源文件是不是 UTF-8 with BOM，改为 UTF-8 无 BOM 重新保存
 - **RateLimit 报 Redis 连接异常** → `spring.data.redis.password` 留空时不要写 `password:` 这一行，或用 ~ 空值占位
 - **Resilience4j 切面不生效** → pom 是否加了 `spring-boot-starter-aop`；注解必须写在 Spring 托管 Bean（Service）上，且由外部方法调用（同类自调用无效）
-- **文件上传 404 刷新看不到** → `upload.path` 必须用**绝对路径** `${user.dir}/uploads/` 之类，WebConfig 把 `/api/files/**` 映射到该目录，并确保 Sa-Token 拦截器排除它
+- **图片加载慢 / 403** → 图片现在走 MinIO：确认 `http://localhost:9000/make-friends/<object>` 匿名返回 200；若 403 检查桶公开读策略（`MinioConfig` 启动时自动设置）。`minio.public-url` 与数据库中已存的图片 URL 在换域名后需一并替换
+- **文件上传 404 刷新看不到** → 若接口返回 `storage: "local"`（MinIO 回退），检查 `file.upload.path` 绝对路径与 `WebConfig` 的 `/api/files/**` 映射；若返回 `storage: "minio"`，问题在 MinIO 桶或 `public-url`
 - **8080 端口占用** → `netstat -ano | findstr :8080` → `taskkill /PID <id> /F`
 
 更多部署相关的 FAQ，查看 `deploy/DEPLOY_LOCAL_WINDOWS.md` 的「常见问题排查」章节。

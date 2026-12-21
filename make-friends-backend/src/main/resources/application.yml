@@ -78,6 +78,16 @@ file:
     path: ${user.dir}/uploads/
     url-prefix: /api/files/
 
+# ========== MinIO 对象存储（图片统一存储） ==========
+minio:
+  endpoint: http://localhost:9000
+  access-key: admin
+  secret-key: ${MINIO_SECRET_KEY:请改成你的MinIO密码}
+  bucket: make-friends
+  # 对外访问的基础 URL（<img> 直接加载，桶已设公开读）
+  public-url: http://localhost:9000/make-friends
+  enabled: true
+
 # ========== 第③层：Resilience4j 熔断/限流 ==========
 resilience4j:
   circuitbreaker:

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="edit-profile-view">
     <div class="mf-container">
       <div class="edit-card mf-card">
@@ -683,20 +683,20 @@ onMounted(async () => {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  color: #fff;
+  color: #1F2A44;
   margin: 0 0 6px;
   .bar {
     width: 6px;
     height: 24px;
     border-radius: 3px;
-    background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
   }
 }
 
 .page-sub {
   margin: 0 0 28px;
   font-size: 14px;
-  color: rgba(255,255,255,0.6);
+  color: #5B6580;
   padding-left: 16px;
 }
 
@@ -728,7 +728,7 @@ onMounted(async () => {
     }
     &:hover .avatar-mask { opacity: 1; }
   }
-  .avatar-tip { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .avatar-tip { font-size: 12px; color: #8B94AA; }
 }
 
 /* ============== 紧凑选择区（主表单） ============== */
@@ -760,27 +760,27 @@ onMounted(async () => {
   gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(22, 26, 52, 0.75);
+  background: rgba(238, 242, 252, 0.75);
   color: #7e22ce;
   font-size: 13px;
   font-weight: 500;
   box-shadow: 0 1px 3px rgba(168, 85, 247, 0.12);
   .remove {
     cursor: pointer; font-size: 12px;
-    &:hover { color: #f43f5e; }
+    &:hover { color: #F26084; }
   }
 }
 
 .hobby-tag-pretty {
   background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 100%);
-  color: #a855f7;
+  color: #7C6EF0;
 }
 
 .picker-count {
   margin-left: auto;
   font-size: 12px;
   color: #8b8b9c;
-  &.full { color: #f43f5e; font-weight: 600; }
+  &.full { color: #F26084; font-weight: 600; }
 }
 
 .picker-empty {
@@ -789,7 +789,7 @@ onMounted(async () => {
   background: #fafafa;
   border-radius: 10px;
   font-size: 13px;
-  color: rgba(255,255,255,0.6);
+  color: #5B6580;
   border: 1px dashed #e5e7eb;
 }
 
@@ -800,7 +800,7 @@ onMounted(async () => {
   gap: 5px;
   border-radius: 10px !important;
   font-weight: 600;
-  border-color: #c4b5fd !important;
+  border-color: #8B7CF6 !important;
   color: #7e22ce !important;
   background: linear-gradient(135deg, #fff 0%, #faf5ff 100%) !important;
   &:hover {
@@ -839,7 +839,7 @@ onMounted(async () => {
 .loader-inline {
   width: 14px; height: 14px;
   border: 2px solid rgba(168, 85, 247, 0.2);
-  border-top-color: #a855f7;
+  border-top-color: #7C6EF0;
   border-radius: 50%;
   animation: spinSlow 0.8s linear infinite;
   display: inline-block;
@@ -875,8 +875,8 @@ onMounted(async () => {
   :deep(.el-input__wrapper) {
     border-radius: 10px;
     box-shadow: 0 0 0 1px #e5e7eb;
-    &:hover { box-shadow: 0 0 0 1px #c4b5fd; }
-    &.is-focus { box-shadow: 0 0 0 2px #a855f7; }
+    &:hover { box-shadow: 0 0 0 1px #8B7CF6; }
+    &.is-focus { box-shadow: 0 0 0 2px #7C6EF0; }
   }
 }
 
@@ -894,7 +894,7 @@ onMounted(async () => {
     font-size: 13px;
     color: #6b21a8;
     font-weight: 600;
-    b { color: #7e22ce; font-size: 15px; &.full { color: #f43f5e; } }
+    b { color: #7e22ce; font-size: 15px; &.full { color: #F26084; } }
   }
   .bar-tags {
     display: flex;
@@ -904,13 +904,13 @@ onMounted(async () => {
   }
   .bar-hint {
     font-size: 12px;
-    color: rgba(255,255,255,0.6);
+    color: #5B6580;
   }
 }
 
 .hobby-dialog .dialog-selected-bar {
   background: linear-gradient(135deg, #fdf2f8 0%, #faf5ff 100%);
-  .bar-label { color: #9d174d; b { color: #be185d; &.full { color: #f43f5e; } } }
+  .bar-label { color: #9d174d; b { color: #be185d; &.full { color: #F26084; } } }
 }
 
 .dialog-scroll {
@@ -921,7 +921,7 @@ onMounted(async () => {
   scrollbar-color: #e5e7eb transparent;
   &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 3px; }
-  &::-webkit-scrollbar-thumb:hover { background: #c4b5fd; }
+  &::-webkit-scrollbar-thumb:hover { background: #8B7CF6; }
 }
 
 .dict-grid {
@@ -945,7 +945,7 @@ onMounted(async () => {
   font-weight: 700;
   color: #6b51b8;
   padding-left: 8px;
-  border-left: 3px solid #a855f7;
+  border-left: 3px solid #7C6EF0;
   line-height: 1;
 }
 
@@ -960,7 +960,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 6px 11px;
-  background: rgba(22, 26, 52, 0.75);
+  background: rgba(238, 242, 252, 0.75);
   border: 1px solid #e5e7eb;
   border-radius: 999px;
   font-size: 12.5px;
@@ -982,19 +982,19 @@ onMounted(async () => {
   }
 
   &:hover:not(.disabled) {
-    border-color: #c4b5fd;
+    border-color: #8B7CF6;
     color: #6d28d9;
     transform: translateY(-1px);
     box-shadow: 0 2px 6px rgba(168, 85, 247, 0.12);
   }
 
   &.active {
-    background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    background: linear-gradient(135deg, #7C6EF0 0%, #FF7A9A 100%);
     color: #fff;
     border-color: transparent;
     box-shadow: 0 3px 10px rgba(168, 85, 247, 0.28);
     .chip-cat-tag {
-      color: rgba(255, 255, 255, 0.8);
+      color: #1F2A44;
       background: rgba(255, 255, 255, 0.2);
     }
     &:hover { color: #fff; }
@@ -1017,10 +1017,10 @@ onMounted(async () => {
     color: #be185d;
   }
   &.active {
-    background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+    background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
     color: #fff;
     border-color: transparent;
-    box-shadow: 0 3px 10px rgba(236, 72, 153, 0.28);
+    box-shadow: 0 3px 10px rgba(255, 122, 154, 0.28);
   }
 }
 
@@ -1031,7 +1031,7 @@ onMounted(async () => {
 .no-result {
   text-align: center;
   padding: 30px;
-  color: rgba(255,255,255,0.6);
+  color: #5B6580;
   font-size: 13px;
 }
 

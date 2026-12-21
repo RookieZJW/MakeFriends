@@ -9,9 +9,9 @@
             <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="meetureLogoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#06B6D4"/>
-                  <stop offset="50%" stop-color="#8B5CF6"/>
-                  <stop offset="100%" stop-color="#EC4899"/>
+                  <stop offset="0%" stop-color="#4C6FFF"/>
+                  <stop offset="55%" stop-color="#7C6EF0"/>
+                  <stop offset="100%" stop-color="#FF7A9A"/>
                 </linearGradient>
               </defs>
               <rect x="1.5" y="1.5" width="33" height="33" rx="10" fill="url(#meetureLogoGrad)" opacity="0.18"/>
@@ -141,7 +141,8 @@ async function doLogout() {
 }
 
 onMounted(() => {
-  if (!userStore.userInfo && userStore.isLogin) {
+  // 每次挂载都刷新用户信息，避免登录缓存的昵称/签名与数据库不一致
+  if (userStore.isLogin) {
     userStore.fetchUserInfo()
   }
   fetchUnread()
@@ -163,15 +164,15 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(11, 16, 32, 0.58);
-  backdrop-filter: saturate(180%) blur(26px);
-  -webkit-backdrop-filter: saturate(180%) blur(26px);
-  border-bottom: 1px solid rgba(148,163,184,0.08);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(160%) blur(22px);
+  -webkit-backdrop-filter: saturate(160%) blur(22px);
+  border-bottom: 1px solid rgba(76,111,255,0.09);
   transition: box-shadow 0.35s var(--meeture-ease), background-color 0.35s var(--meeture-ease);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.05),
-    0 10px 30px -14px rgba(6,182,212,0.22),
-    0 4px 16px -10px rgba(236,72,153,0.18);
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    0 8px 28px -18px rgba(76,111,255,0.24),
+    0 2px 12px -8px rgba(255,122,154,0.16);
 }
 
 .nav-inner {
@@ -201,7 +202,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 6px 16px rgba(6,182,212,0.32));
+    filter: drop-shadow(0 6px 14px rgba(76,111,255,0.26));
     animation: meeture-logo-pulse 4.4s ease-in-out infinite;
   }
 
@@ -215,7 +216,7 @@ onMounted(() => {
     display: inline-flex;
 
     .lt {
-      background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 35%, #8B5CF6 70%, #EC4899 100%);
+      background: linear-gradient(135deg, #4C6FFF 0%, #7C6EF0 50%, #FF7A9A 100%);
       background-size: 300% 300%;
       -webkit-background-clip: text; background-clip: text;
       color: transparent;
@@ -231,8 +232,8 @@ onMounted(() => {
 }
 
 @keyframes meeture-logo-pulse {
-  0%, 100% { filter: drop-shadow(0 6px 16px rgba(6,182,212,0.32)); }
-  50%      { filter: drop-shadow(0 6px 22px rgba(236,72,153,0.46)); }
+  0%, 100% { filter: drop-shadow(0 6px 14px rgba(76,111,255,0.26)); }
+  50%      { filter: drop-shadow(0 6px 20px rgba(255,122,154,0.34)); }
 }
 
 @keyframes meeture-shimmer {
@@ -248,8 +249,8 @@ onMounted(() => {
   justify-content: center;
   gap: 4px;
   padding: 5px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid var(--meeture-border);
+  background: rgba(76,111,255,0.05);
+  border: 1px solid rgba(76,111,255,0.09);
   border-radius: 16px;
 }
 
@@ -269,16 +270,16 @@ onMounted(() => {
   .el-icon { font-size: 17px; }
 
   &:hover {
-    background: rgba(6,182,212,0.10);
-    color: #67E8F9;
+    background: rgba(76,111,255,0.08);
+    color: var(--meeture-primary);
     transform: translateY(-1px);
   }
 
   &.active {
-    color: #F1F5F9;
+    color: var(--meeture-primary);
     font-weight: 600;
-    background: linear-gradient(135deg, rgba(6,182,212,0.22) 0%, rgba(139,92,246,0.22) 60%, rgba(236,72,153,0.20) 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 14px -4px rgba(6,182,212,0.28);
+    background: linear-gradient(135deg, rgba(76,111,255,0.14) 0%, rgba(124,110,240,0.12) 60%, rgba(255,122,154,0.12) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 4px 14px -6px rgba(76,111,255,0.28);
 
     &::after {
       content: '';
@@ -290,7 +291,7 @@ onMounted(() => {
       height: 2.5px;
       border-radius: 2px;
       background: var(--meeture-gradient);
-      box-shadow: 0 0 10px rgba(139,92,246,0.6);
+      box-shadow: 0 0 10px rgba(124,110,240,0.45);
     }
   }
 
@@ -326,20 +327,20 @@ onMounted(() => {
   gap: 4px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 40%, #8B5CF6 75%, #EC4899 100%);
+  background: linear-gradient(135deg, #4C6FFF 0%, #6E8CFF 45%, #FF7A9A 120%);
   background-size: 200% 200%;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   border: none;
-  box-shadow: 0 8px 22px -8px rgba(6,182,212,0.48), 0 6px 18px -6px rgba(236,72,153,0.32);
+  box-shadow: 0 8px 22px -8px rgba(76,111,255,0.5), 0 6px 18px -6px rgba(255,122,154,0.34);
   transition: all 0.32s var(--meeture-ease);
   animation: pub-btn-pan 8s ease-in-out infinite;
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 10px 26px -10px rgba(6,182,212,0.58), 0 8px 22px -8px rgba(236,72,153,0.42);
+    box-shadow: 0 10px 26px -10px rgba(76,111,255,0.6), 0 8px 22px -8px rgba(255,122,154,0.44);
   }
 
   .el-icon { font-size: 15px; }
@@ -360,7 +361,7 @@ onMounted(() => {
   transition: background 0.2s;
 
   &:hover {
-    background: rgba(6,182,212,0.10);
+    background: rgba(76,111,255,0.08);
   }
 
   .nick {
@@ -422,7 +423,7 @@ onMounted(() => {
     .badge { right: 2px; top: 0; }
 
     &.active::after { display: none; }
-    &.active { background: rgba(91, 141, 239, 0.1); border-radius: 8px; }
+    &.active { background: rgba(76, 111, 255, 0.12); border-radius: 8px; }
   }
 
   .pub-btn {

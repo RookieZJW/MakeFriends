@@ -94,12 +94,6 @@ const routes = [
     ]
   },
   {
-    path: '/ai-call',
-    name: 'AiCall',
-    component: () => import('@/views/ai/AiCallView.vue'),
-    meta: { title: '视频通话', requireAuth: true }
-  },
-  {
     path: '/:pathMatch(.*)*',
     redirect: '/home'
   }

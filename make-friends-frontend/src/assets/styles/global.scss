@@ -1,23 +1,23 @@
-﻿// ========== 全局变量（粉蓝色系）==========
-$primary: #5B8DEF;
-$primary-dark: #3D6FD8;
-$primary-light: #89A9F3;
-$accent: #FFB5C5;
-$accent-dark: #F08DA5;
-$bg-body: #F7F9FC;
-$bg-card: rgba(22, 26, 52, 0.72);
-$text-main: #2F3443;
-$text-sub: #6B7280;
-$text-muted: #9CA3AF;
-$border: rgba(139, 92, 246, 0.2);
-$card-radius: 16px;
+﻿// ========== 全局变量（统一浅色校园风 · 与 App.vue 令牌一致）==========
+$primary: #4C6FFF;
+$primary-dark: #3B5BEF;
+$primary-light: #6E8CFF;
+$accent: #FF7A9A;
+$accent-dark: #F26084;
+$bg-body: #F6F8FD;
+$bg-card: rgba(255, 255, 255, 0.82);
+$text-main: #1F2A44;
+$text-sub: #5B6580;
+$text-muted: #8B94AA;
+$border: rgba(76, 111, 255, 0.12);
+$card-radius: 18px;
 $btn-radius: 12px;
-$shadow-sm: 0 2px 8px rgba(91, 141, 239, 0.06);
-$shadow-md: 0 4px 16px rgba(91, 141, 239, 0.08);
-$shadow-lg: 0 8px 32px rgba(91, 141, 239, 0.12);
-$gradient-hero: linear-gradient(135deg, #FFE5EC 0%, #E5F0FF 100%);
-$gradient-accent: linear-gradient(135deg, #5B8DEF 0%, #89A9F3 100%);
-$gradient-warm: linear-gradient(135deg, #FFB5C5 0%, #FFD4DD 100%);
+$shadow-sm: 0 2px 8px rgba(43, 62, 120, 0.06);
+$shadow-md: 0 6px 18px rgba(43, 62, 120, 0.10);
+$shadow-lg: 0 12px 34px rgba(43, 62, 120, 0.16);
+$gradient-hero: linear-gradient(135deg, #EEF2FF 0%, #FFF0F4 100%);
+$gradient-accent: linear-gradient(135deg, #4C6FFF 0%, #6E8CFF 50%, #FF7A9A 100%);
+$gradient-warm: linear-gradient(135deg, #FF7A9A 0%, #FFC0CE 100%);
 
 :root {
   --mf-primary: #{$primary};
@@ -39,8 +39,8 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: rgba(255, 255, 255, 0.88);
-  background: #0B1020;
+  color: $text-main;
+  background: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -54,9 +54,9 @@ img { display: block; max-width: 100%; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.3);
+  background: rgba(76, 111, 255, 0.28);
   border-radius: 6px;
-  &:hover { background: rgba(139, 92, 246, 0.5); }
+  &:hover { background: rgba(76, 111, 255, 0.48); }
 }
 
 .gradient-text {
@@ -70,15 +70,15 @@ img { display: block; max-width: 100%; }
 .mf-card {
   background: $bg-card;
   border-radius: $card-radius;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(139, 92, 246, 0.08);
-  border: 1px solid $border;
+  box-shadow: $shadow-lg;
+  border: 1px solid #EDF0F8;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .mf-container {
-  max-width: 1200px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 24px 20px;
 }
@@ -105,13 +105,13 @@ img { display: block; max-width: 100%; }
   &:active { transform: translateY(0); }
   &.is-block { width: 100%; }
   &.is-ghost {
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #fff;
+    color: $primary;
+    border: 1px solid #DDE5FB;
     box-shadow: none;
     &:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(139, 92, 246, 0.4);
+      background: #F4F7FF;
+      border-color: $primary;
     }
   }
 }
@@ -319,8 +319,8 @@ img {
 }
 
 .mf-container {
-  /* 桌面：1200px / 手机：吃满宽度，边距收窄 */
-  max-width: 1200px;
+  /* 桌面：960px / 手机：吃满宽度，边距收窄 */
+  max-width: 960px;
   margin: 0 auto;
   padding: 24px 20px;
   width: 100%;
@@ -439,106 +439,101 @@ img {
 
 
 /* ============================================================
-   Meeture Theme · Element Plus 主题覆写 + 滚动条美化
+   Element Plus 主题 · 统一浅色校园风
    ============================================================ */
 :root,
 html {
-  --el-color-primary:            #3B82F6;
-  --el-color-primary-light-3:    #60A5FA;
-  --el-color-primary-light-5:    #93C5FD;
-  --el-color-primary-light-7:    #BFDBFE;
-  --el-color-primary-light-8:    #DBEAFE;
-  --el-color-primary-light-9:    #EFF6FF;
-  --el-color-primary-dark-2:     #2563EB;
-  --el-color-success:            #10B981;
-  --el-color-warning:            #F59E0B;
-  --el-color-danger:             #F43F5E;
-  --el-color-info:               #6366F1;
+  --el-color-primary:            #4C6FFF;
+  --el-color-primary-light-3:    #6E8CFF;
+  --el-color-primary-light-5:    #93A8FF;
+  --el-color-primary-light-7:    #B9C7FF;
+  --el-color-primary-light-8:    #D7E0FF;
+  --el-color-primary-light-9:    #EEF2FF;
+  --el-color-primary-dark-2:     #3B5BEF;
+  --el-color-success:            #35B37E;
+  --el-color-warning:            #F5A623;
+  --el-color-danger:             #F26084;
+  --el-color-info:               #7C6EF0;
 
-  --el-bg-color:                 #0F172A;
-  --el-bg-color-page:            #0B1020;
-  --el-bg-color-overlay:         #1E293B;
-  --el-text-color-primary:       #F8FAFC;
-  --el-text-color-regular:       #CBD5E1;
-  --el-text-color-secondary:     #94A3B8;
-  --el-text-color-placeholder:   #64748B;
-  --el-border-color:             rgba(255,255,255,0.09);
-  --el-border-color-light:       rgba(255,255,255,0.07);
-  --el-fill-color:               rgba(255,255,255,0.05);
-  --el-fill-color-light:         rgba(255,255,255,0.03);
-  --el-mask-color:               rgba(11,16,32,0.72);
-  --el-overlay-color:            rgba(11,16,32,0.72);
-  --el-dialog-bg-color:          #0F172A;
-  --el-drawer-bg-color:          #0F172A;
-  --el-popover-bg-color:         #1E293B;
+  --el-bg-color:                 #FFFFFF;
+  --el-bg-color-page:            #F6F8FD;
+  --el-bg-color-overlay:         #FFFFFF;
+  --el-text-color-primary:       #1F2A44;
+  --el-text-color-regular:       #5B6580;
+  --el-text-color-secondary:     #8B94AA;
+  --el-text-color-placeholder:   #A8B0C0;
+  --el-border-color:             #E4E9F5;
+  --el-border-color-light:       #EDF0F8;
+  --el-fill-color:               #F6F8FD;
+  --el-fill-color-light:         #FAFBFE;
+  --el-mask-color:               rgba(31,42,68,0.45);
+  --el-overlay-color:            rgba(31,42,68,0.45);
+  --el-dialog-bg-color:          #FFFFFF;
+  --el-drawer-bg-color:          #FFFFFF;
+  --el-popover-bg-color:         #FFFFFF;
 }
 
-/* body 底色改成深夜蓝，滚动条霓虹极光渐变 */
+/* body 保持透明，露出全局浅色背景 */
 body {
-  background: #0B1020;
-  color: #F1F5F9;
+  background: transparent;
+  color: #1F2A44;
   font-family: var(--meeture-font);
 }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(6,182,212,0.55) 0%, rgba(139,92,246,0.55) 100%);
+  background: linear-gradient(180deg, rgba(76,111,255,0.34) 0%, rgba(124,110,240,0.34) 100%);
   border-radius: 4px;
 }
 *::-webkit-scrollbar-track { background: transparent; }
 
-/* 覆盖 Element Plus 默认输入框，让背景也贴合深色 */
+/* Element Plus 输入框：浅色磨砂 */
 .el-input__wrapper {
-  background-color: rgba(255,255,255,0.045) !important;
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset !important;
+  background-color: #fff !important;
+  box-shadow: 0 0 0 1px #E4E9F5 inset !important;
   border-radius: 12px !important;
   padding: 4px 12px !important;
   transition: all 0.28s var(--meeture-ease);
 }
-.el-input__wrapper:hover { box-shadow: 0 0 0 1px rgba(6,182,212,0.35) inset !important; }
+.el-input__wrapper:hover { box-shadow: 0 0 0 1px #6E8CFF inset !important; }
 .el-input__wrapper.is-focus {
-  box-shadow: 0 0 0 1px rgba(6,182,212,0.55) inset, 0 0 0 4px rgba(6,182,212,0.12) !important;
+  box-shadow: 0 0 0 1px #4C6FFF inset, 0 0 0 4px rgba(76,111,255,0.12) !important;
 }
-.el-input__inner { color: #F1F5F9 !important; }
-.el-input__inner::placeholder { color: #64748B !important; }
-.el-form-item__label { color: #CBD5E1 !important; }
+.el-input__inner { color: #1F2A44 !important; }
+.el-input__inner::placeholder { color: #A8B0C0 !important; }
+.el-form-item__label { color: #5B6580 !important; }
 
-/* 通用按钮：默认样式美化 */
+/* 通用按钮：统一蓝粉渐变 */
 .el-button--primary {
-  background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 50%, #8B5CF6 100%) !important;
+  background: linear-gradient(135deg, #4C6FFF 0%, #6E8CFF 55%, #FF7A9A 130%) !important;
   border: none !important;
-  box-shadow: 0 8px 22px -10px rgba(6,182,212,0.6);
+  box-shadow: 0 8px 22px -10px rgba(76,111,255,0.55);
   transition: all 0.3s var(--meeture-ease) !important;
 }
 .el-button--primary:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 12px 30px -8px rgba(6,182,212,0.72), 0 10px 24px -10px rgba(236,72,153,0.55) !important;
+  box-shadow: 0 12px 30px -8px rgba(76,111,255,0.62), 0 10px 24px -10px rgba(255,122,154,0.5) !important;
 }
 
 /* ============================================================
-   HomeView 专用 Design Tokens 别名映射（Meeture · 深夜科技感）
+   通用 Design Tokens 别名（浅色校园风 · 全站统一）
    ============================================================ */
 :root {
-  /* 深空背景 */
-  --mf-deep-0: #0B1020;
-  --mf-deep-1: #0F172A;
-  --mf-deep-2: #1E293B;
+  --mf-deep-0: #F6F8FD;
+  --mf-deep-1: #FFFFFF;
+  --mf-deep-2: #EEF2FC;
 
-  /* 霓虹极光四色 */
-  --mf-neon-cyan:   #22D3EE;
-  --mf-neon-blue:   #3B82F6;
-  --mf-neon-purple: #8B5CF6;
-  --mf-neon-pink:   #EC4899;
+  --mf-neon-cyan:   #38BDF8;
+  --mf-neon-blue:   #4C6FFF;
+  --mf-neon-purple: #7C6EF0;
+  --mf-neon-pink:   #FF7A9A;
 
-  /* 渐变快捷 */
-  --mf-grad-brand:  linear-gradient(135deg, #06B6D4 0%, #3B82F6 38%, #8B5CF6 72%, #EC4899 100%);
-  --mf-grad-border: linear-gradient(135deg, rgba(6,182,212,0.55) 0%, rgba(59,130,246,0.55) 35%, rgba(139,92,246,0.55) 70%, rgba(236,72,153,0.55) 100%);
+  --mf-grad-brand:  linear-gradient(135deg, #4C6FFF 0%, #6E8CFF 44%, #8B7CF6 70%, #FF7A9A 100%);
+  --mf-grad-border: linear-gradient(135deg, rgba(76,111,255,0.45) 0%, rgba(124,110,240,0.4) 55%, rgba(255,122,154,0.45) 100%);
 
-  /* 玻璃态表面（筛选条是浅色，因为卡片是白色） */
-  --mf-surface-glass: rgba(255,255,255,0.72);
-  --mf-surface-soft:  rgba(11,16,32,0); /* Hero 波浪过渡填充：完全透明 -> 不展示色块衔接 */
+  --mf-surface-glass: rgba(255,255,255,0.86);
+  --mf-surface-soft:  rgba(246,248,253,0);
 
-  /* 文字层级（筛选条是浅色底，文字偏深） */
-  --mf-text-main:  #2F3443;
-  --mf-text-soft:  #545E73;
-  --mf-text-muted: #9CA3AF;
+  --mf-text-main:  #1F2A44;
+  --mf-text-soft:  #5B6580;
+  --mf-text-muted: #8B94AA;
 }

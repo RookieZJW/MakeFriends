@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="dynamic-card mf-card">
     <div class="card-header">
       <el-avatar :size="46" :src="avatarUrl" @click="goUser" class="clickable" />
@@ -10,7 +10,7 @@
         <span class="more-btn"><el-icon><MoreFilled /></el-icon></span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="delete" style="color: #f43f5e">删除动态</el-dropdown-item>
+            <el-dropdown-item command="delete" style="color: #F26084">删除动态</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -150,7 +150,7 @@ async function onCommand(cmd) {
 
   .clickable {
     cursor: pointer;
-    border: 2px solid rgba(139, 92, 246, 0.6);
+    border: 2px solid rgba(124, 110, 240, 0.6);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   }
 
@@ -162,15 +162,15 @@ async function onCommand(cmd) {
     .username {
       font-size: 15px;
       font-weight: 600;
-      color: #fff;
+      color: #1F2A44;
       cursor: pointer;
       &:hover {
-        color: #ff4f8b;
+        color: #F26084;
       }
     }
     .time {
       font-size: 12px;
-      color: rgba(255,255,255,0.5);
+      color: #8B94AA;
     }
   }
 
@@ -178,11 +178,11 @@ async function onCommand(cmd) {
     cursor: pointer;
     padding: 6px;
     border-radius: 50%;
-    color: rgba(255,255,255,0.5);
+    color: #8B94AA;
     transition: all 0.25s;
     &:hover {
       background: rgba(255,255,255,0.1);
-      color: rgba(255,255,255,0.7);
+      color: #5B6580;
     }
   }
 }
@@ -190,7 +190,7 @@ async function onCommand(cmd) {
 .content {
   font-size: 15px;
   line-height: 1.7;
-  color: rgba(255,255,255,0.88);
+  color: #1F2A44;
   white-space: pre-wrap;
   word-break: break-word;
   cursor: pointer;
@@ -232,13 +232,14 @@ async function onCommand(cmd) {
 
   .img-item {
     overflow: hidden;
-    background: rgba(255,255,255,0.1);
+    /* 图片加载中/失败时的柔和骨架底色，避免露出突兀的白块 */
+    background: linear-gradient(135deg, #EEF2FF 0%, #F6EEFF 50%, #FDEFF5 100%);
     cursor: pointer;
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.4s ease;
+      transition: transform 0.4s ease, opacity 0.35s ease;
     }
     &:hover img {
       transform: scale(1.08);
@@ -264,7 +265,7 @@ async function onCommand(cmd) {
   border-radius: 999px;
   cursor: pointer;
   font-size: 14px;
-  color: rgba(255,255,255,0.65);
+  color: #5B6580;
   transition: all 0.25s ease;
 
   .icon {
@@ -274,14 +275,14 @@ async function onCommand(cmd) {
 
   &:hover {
     background: rgba(255,255,255,0.08);
-    color: #ff4f8b;
+    color: #F26084;
   }
 
   &.active {
-    color: #ff4f8b;
+    color: #F26084;
     background: rgba(255,255,255,0.12);
     .icon {
-      color: #ff4f8b;
+      color: #F26084;
     }
   }
 }

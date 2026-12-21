@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
   width: 4px;
   height: 15px;
   border-radius: 2px;
-  background: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+  background: linear-gradient(135deg, #FF7A9A 0%, #7C6EF0 100%);
 }
 
 .sp-head__count {
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(244, 63, 94, 0.12);
-  color: #e11d48;
+  color: #E14D6E;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -297,7 +297,7 @@ onBeforeUnmount(() => {
   height: 17px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #f43f5e;
+  background: #F26084;
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;
@@ -317,12 +317,12 @@ onBeforeUnmount(() => {
   justify-content: center;
   border-radius: 7px;
   background: rgba(244, 63, 94, 0.14);
-  color: #e11d48;
+  color: #E14D6E;
   opacity: 0;
   transition: opacity 0.18s ease, background 0.18s ease;
 
   &:hover {
-    background: #f43f5e;
+    background: #F26084;
     color: #fff;
   }
 }
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
   padding: 6px 16px;
   border: none;
   border-radius: 999px;
-  background: var(--theme-bubble-mine, linear-gradient(135deg, #c084fc, #ec4899));
+  background: var(--theme-bubble-mine, linear-gradient(135deg, #c084fc, #FF7A9A));
   color: #fff;
   font-size: 12px;
   font-weight: 600;

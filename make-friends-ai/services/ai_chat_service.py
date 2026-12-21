@@ -24,6 +24,18 @@ def _gender_label(gender_int: int) -> str:
     return GENDER_LABEL.get(gender_int, "中性")
 
 
+# 统一排版规范：让回复在前端渲染为结构化富文本
+_FORMAT_GUIDE = (
+    "【排版要求】请合理使用 Markdown 排版，让回复清晰易读：\n"
+    "- 用 **加粗** 突出关键信息，用 ## 或 ### 作为小标题分隔不同部分；\n"
+    "- 列举多个要点时用无序列表（- 项）或有序列表（1. 项），每点单独成行；\n"
+    "- 引用或强调内容用 > 引用块，重要概念可用 `行内代码` 标注；\n"
+    "- 段落之间空一行，避免大段文字堆砌；\n"
+    "- 保持轻松口语化的表达，排版是为了更好读，不要机械堆砌格式。\n"
+    "日常简短闲聊可不用复杂格式，内容较长或有多个要点时务必使用 Markdown 结构化排版。"
+)
+
+
 def _build_system_prompt(character: dict) -> str:
     parts = [f"你是一个名叫 {character['name']} 的 AI 角色。"]
     g = _normalize_gender(character.get("gender", 2))
@@ -33,6 +45,7 @@ def _build_system_prompt(character: dict) -> str:
     if character.get("description"):
         parts.append(f"角色背景：{character['description']}")
     parts.append("请始终以该角色的身份与用户对话，保持人设一致性。回复要自然、简洁、有情感。")
+    parts.append(_FORMAT_GUIDE)
     return "\n".join(parts)
 
 
@@ -141,7 +154,10 @@ def send_message(user_id: int, content: str) -> dict:
     history.reverse()
     
     system_prompt = character.get("system_prompt") or _build_system_prompt(character)
-    
+    # 老角色数据库里存的是旧 prompt，动态补上排版指引，确保已有角色也用 Markdown 排版
+    if "【排版要求】" not in system_prompt:
+        system_prompt = system_prompt + "\n" + _FORMAT_GUIDE
+
     messages = [{"role": "system", "content": system_prompt}]
     for h in history:
         messages.append({"role": h["role"], "content": h["content"]})
@@ -164,65 +180,13 @@ def send_message(user_id: int, content: str) -> dict:
 
 
 def _call_llm_multi_turn(messages: list) -> str:
-    resp = llm._session.post(
-        f"{llm._base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {llm._api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "MakeFriends-AI-Chat/1.0",
-        },
-        json={
-            "model": llm._model,
-            "messages": messages,
-            "temperature": 0.85,
-            "max_tokens": 2000,
-        },
-        timeout=llm._timeout,
-    )
-    if resp.status_code != 200:
-        raise RuntimeError(f"LLM HTTP {resp.status_code}: {resp.text[:500]}")
-    data = resp.json()
-    return data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    """调用当前配置的大模型（本地 Ollama 或云端备用）。"""
+    return llm.chat_messages(messages, temperature=0.85, max_tokens=2000, retry=1)
 
 
 def _stream_llm(messages: list):
-    """流式调用 DeepSeek，逐段产出文本增量。"""
-    resp = llm._session.post(
-        f"{llm._base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {llm._api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "MakeFriends-AI-Chat/1.0",
-        },
-        json={
-            "model": llm._model,
-            "messages": messages,
-            "temperature": 0.85,
-            "max_tokens": 2000,
-            "stream": True,
-        },
-        timeout=llm._timeout,
-        stream=True,
-    )
-    if resp.status_code != 200:
-        raise RuntimeError(f"LLM HTTP {resp.status_code}: {resp.text[:500]}")
-    try:
-        for line in resp.iter_lines(decode_unicode=True):
-            if not line:
-                continue
-            payload = line[5:].strip() if line.startswith("data:") else line.strip()
-            if not payload or payload == "[DONE]":
-                continue
-            try:
-                obj = json.loads(payload)
-            except json.JSONDecodeError:
-                continue
-            choices = obj.get("choices") or [{}]
-            text = (choices[0].get("delta") or {}).get("content")
-            if text:
-                yield text
-    finally:
-        resp.close()
+    """流式调用当前配置的大模型，逐段产出文本增量。"""
+    yield from llm.stream_messages(messages, temperature=0.85, max_tokens=2000)
 
 
 def _sse(obj: dict) -> str:
@@ -256,6 +220,9 @@ def stream_send_message(user_id: int, content: str):
     history.reverse()
 
     system_prompt = character.get("system_prompt") or _build_system_prompt(character)
+    # 老角色数据库里存的是旧 prompt，动态补上排版指引，确保已有角色也用 Markdown 排版
+    if "【排版要求】" not in system_prompt:
+        system_prompt = system_prompt + "\n" + _FORMAT_GUIDE
     messages = [{"role": "system", "content": system_prompt}]
     for h in history:
         messages.append({"role": h["role"], "content": h["content"]})

@@ -86,7 +86,7 @@ function goReplyUser() {
 
   .nickname {
     font-weight: 600;
-    color: #ff4f8b;
+    color: #F26084;
     cursor: pointer;
     margin-right: 6px;
     &:hover { text-decoration: underline; }
@@ -99,12 +99,12 @@ function goReplyUser() {
   }
 
   .reply-to-name {
-    color: #a855f7;
+    color: #7C6EF0;
     font-weight: 600;
     cursor: pointer;
     margin-right: 4px;
     &:hover {
-      color: #9333ea;
+      color: #6D5FD8;
       text-decoration: underline;
     }
   }
@@ -124,10 +124,10 @@ function goReplyUser() {
 
   .reply-btn {
     cursor: pointer;
-    color: #a855f7;
+    color: #7C6EF0;
     font-weight: 500;
     transition: color 0.2s;
-    &:hover { color: #9333ea; }
+    &:hover { color: #6D5FD8; }
   }
 }
 

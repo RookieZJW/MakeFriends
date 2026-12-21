@@ -1,12 +1,14 @@
 # 搭伴 Frontend · 校园互动平台前端 💚
 
-基于 **Vue 3 + Vite 5 + Element Plus + Pinia + Sass** 构建的校园青年互动社区单页应用（SPA）。品牌名「搭伴」，粉蓝（#5B8DEF → #FFB5C5）主色调，轻盈不浮夸，动态特效科技感适中。配套后端：`make-friends-backend`（Spring Boot 3 + Redis + Resilience4j）。
+基于 **Vue 3 + Vite 8 + Element Plus + Pinia + Sass + markdown-it** 构建的校园青年互动社区单页应用（SPA）。品牌名「搭伴」，浅色校园风统一色板（`#4C6FFF` 主蓝 / `#FF7A9A` 点缀粉 / `#7C6EF0` 辅紫），全站「晨雾极光」动态背景。配套后端：`make-friends-backend`（Spring Boot 3 + Redis + Resilience4j + MinIO），AI 服务：`make-friends-ai`（Flask + Ollama）。
 
 > Slogan：**校园好搭伴，生活不孤单**
 > 线上演示：**https://rokbj.me**
 
 - 开发地址：http://localhost:5173/
-- 接口代理：`/api/*` → `http://localhost:8080/api/*`（Vite dev proxy）
+- 接口代理：`/api/*` → `http://localhost:8080/api/*`，`/ai-chat-api/*` → AI 服务（Vite dev proxy）
+- 本地覆盖配置：`vite.local.config.js` 把 `/ai-chat-api` 指向 5001、`/api` 指向 8080
+- 图片：全部从 **MinIO** 匿名直读（`http://localhost:9000/make-friends/...`），`utils/format.js` 的 `resolveImage` 对 http 地址直出
 - 打包产物：`dist/`
 - 生产 host 放行：`vite.config.js` 的 `server.allowedHosts = true`（配合 ngrok / Cloudflare Tunnel 直接穿透）
 
@@ -16,10 +18,11 @@
 
 | 组件 | 版本 | 说明 |
 |---|---|---|
-| Vue | 3.4+ | `<script setup>` SFC + Composition API |
-| Vite | 5.x | 毫秒级冷启动 + 原生 ESM HMR；allowedHosts=true 穿透免 Host 校验 |
+| Vue | 3.5.x | `<script setup>` SFC + Composition API |
+| Vite | 8.x | 毫秒级冷启动 + 原生 ESM HMR；allowedHosts=true 穿透免 Host 校验 |
 | Element Plus | 2.14+ | ElInput / ElButton / ElForm / ElCard / ElPagination / ElImageViewer / ElTabs / ElMessageBox 等 |
-| Pinia | 2.x | `useUserStore()` 集中管理 satoken / userInfo / login / logout，persist=localStorage |
+| **markdown-it** | **15.x** | **AI 伙伴回复的 Markdown 富文本渲染（`AiChatView.vue` 的 `.md-body` 样式）** |
+| Pinia | 4.x | `useUserStore()` 集中管理 satoken / userInfo / login / logout，persist=localStorage |
 | Vue Router | 4.x | 路由 + 全局 `beforeEach` 登录守卫 + document.title 动态切换（「搭伴」） |
 | Axios | 1.7+ | `api/request.js` 封装：请求注入 satoken / 响应统一 `Result.code` 判断 / 401 自动跳登录 |
 | Sass (dart-sass) | - | `<style lang="scss">` + CSS 变量实现 7 套主题；clamp() 响应式尺寸 |
@@ -61,6 +64,33 @@
 高度断点（聊天页）：≥900px / <720px / <640px → 聊天消息区 min-height 调整，避免尾部挤出视口。
 
 > 聊天栏布局：**Grid 列分配中间栏封顶 + 整体居中**，不写死宽度；内层组件 max-width 随 CSS 变量 + clamp() 响应式。侧边栏**双容器**分离装饰和内容，内层 `overflow-y:auto` 独立滚动；内容卡片强制 `flex:0 0 auto` 避免被压缩，关键卡片 `min-height` 保证完整。
+
+---
+
+## ✨ 近期新增特性
+
+### 全局「晨雾极光」动态背景（`App.vue`）
+
+冷白薄雾底 + 5 团有机形状光晕（蓝/紫/粉/青，缓慢呼吸流动）+ 3 道丝绸光带 + 分三层大小的星尘光点 + 细腻点阵 + 颗粒噪点。全部低频 `transform`/`opacity` 动画，`prefers-reduced-motion: reduce` 时自动静止。登录 / 注册 / 资料完善页已去掉各自不透明背景，透出全局背景。
+
+### AI 伙伴 Markdown 排版（`views/ai/AiChatView.vue`）
+
+- 本地 Ollama `qwen3.8:27b` 经 Flask AI 服务（`/ai-chat-api` 代理）驱动角色化对话
+- `markdown-it` 把 AI 回复渲染为富文本：标题（蓝色左边框）、列表、加粗、引用块（紫色渐变底）、行内代码 / 深色代码块、分割线、表格、链接（新标签 + `noopener noreferrer`）
+- 用户消息保持纯文本；禁止原始 HTML；后端 prompt 内置排版指引
+
+### 动态广场与沉浸式详情
+
+- `DynamicSquare.vue`：瀑布流（1/2 列自适应，`columns` 按索引取模分列）+ 渐变骨架屏，解决 Grid 同行等高留白
+- `DynamicDetail.vue`：左侧 sticky 深色媒体舞台（模糊氛围背景 + 主图 + 左右箭头 + 缩略图 + 计数），右侧信息面板承载作者 / 正文 / 互动 / 评论
+
+### 消息页「TA 的档案」关系侧栏
+
+`ChatRoomView.vue` 右侧栏重构为 5 模块：沉浸式资料卡 → 默契度卡（环形 + 三维条）→ 共同点卡 → 聊天记忆卡 → 聊天灵感卡（基于对方兴趣动态生成开场白，点击填入输入框）。全部样式走主题变量，7 套聊天主题通用。
+
+### MinIO 图片加载
+
+`utils/format.js` 的 `resolveImage` 对 `http://` 开头的 MinIO 地址直出；`DynamicCard.vue` 的 `<img loading="lazy">` 配合渐变骨架屏。图片来自本地 MinIO，平均加载约 9ms。
 
 ---
 
@@ -107,9 +137,10 @@ make-friends-frontend/
 ├── index.html                           # 入口：title = 搭伴 · 校园好搭伴，生活不孤单
 ├── package.json                         # 依赖 + 脚本
 ├── vite.config.js                       # Vite：server.proxy / alias @ / build / allowedHosts=true
+├── vite.local.config.js                 # 本地覆盖：/ai-chat-api → 5001、/api → 8080
 └── src/
     ├── main.js                          # createApp + Pinia + Router + ElementPlus（完整引入，按需可改自动导入）
-    ├── App.vue                          # <RouterView /> + 全局 reset / 字体 / 滚动条 / 响应式 viewport + 安全区内边距
+    ├── App.vue                          # ⭐ <RouterView /> + 全局「晨雾极光」动态背景 + 全局 reset / 字体 / 响应式 viewport
     ├── api/                             # axios 接口层（与后端 Controller 一一对应）
     │   ├── request.js                   # axios 实例：baseURL=/api, timeout=30s, 请求拦截 inject satoken, 响应拦截 Result.code + 401
     │   ├── auth.js                      # register / login / logout
@@ -125,7 +156,7 @@ make-friends-frontend/
     │   └── hero.png / vite.svg / vue.svg
     ├── components/                      # 通用可复用组件
     │   ├── UserCard.vue                 # 首页推荐卡片：头像/昵称/城市/年龄/爱好标签/喜欢按钮/默契环
-    │   ├── DynamicCard.vue              # 动态卡片：作者头+图片多图轮播+点赞评论计数+点进详情
+    │   ├── DynamicCard.vue              # 动态卡片：作者头 + 图片（渐变骨架屏 + lazy）+ 点赞评论计数 + 点进详情
     │   └── CommentItem.vue              # 评论：两级渲染；一级渲染回复列表；二级不再渲染子节点避免无限递归
     ├── layouts/
     │   └── MainLayout.vue               # 顶栏导航（2026新版轻盈粉蓝）+ 主区域 grid 三栏
@@ -137,8 +168,10 @@ make-friends-frontend/
     │   ├── format.js                    # formatTime / genderText / avatarDefault / countText
     │   └── likeCache.js                 # 点赞本地缓存，避免闪回
     └── views/
+        ├── ai/
+        │   └── AiChatView.vue           # ⭐ AI 伙伴：角色人设 + markdown-it 富文本渲染 + 流式/非流式
         ├── auth/
-        │   ├── LoginView.vue            # 粉紫渐变背景→标题「搭伴」+ slogan + 手机号/密码/登录按钮
+        │   ├── LoginView.vue            # 透出全局动态背景 + 标题「搭伴」+ slogan + 手机号/密码/登录按钮
         │   └── RegisterView.vue         # 标题「加入搭伴」+ 手机号/昵称/性别/密码 + 表单校验
         ├── home/HomeView.vue            # 筛选条 + 用户卡网格；Hero 右侧当前用户头像光晕浮层
         ├── user/
@@ -146,9 +179,9 @@ make-friends-frontend/
         │   ├── EditProfileView.vue      # 头像上传 + 资料表单；100+ 爱好配专属 emoji；无爱好时友好空状态
         │   └── UserDetailView.vue       # TA的主页：loadPeerInfo() 取真实爱好列表；三维默契度环形(≥90💘超合拍 等 5 档)
         ├── dynamic/
-        │   ├── DynamicSquare.vue        # 广场分页列表 + 右上发布按钮
+        │   ├── DynamicSquare.vue        # ⭐ 瀑布流广场（1/2 列自适应）+ 右上发布按钮
         │   ├── PublishView.vue          # ElUpload 多图 + 内容 + 分类
-        │   └── DynamicDetail.vue        # 动态详情 + 评论区（两级输入框：@回复）
+        │   └── DynamicDetail.vue        # ⭐ 沉浸式双栏：sticky 媒体舞台 + 右侧信息与评论区
         ├── chat/
         │   ├── ChatListView.vue         # 会话列表：每15秒刷新对方在线状态；hover显示红色删除按钮 + ElMessageBox 二次确认；会话对方信息用 getUserById
         │   └── ChatRoomView.vue         # ★ 核心：7套主题 / 分类表情包 / 20条懒加载 / 右键菜单；顶部在线状态每2秒轮询 updatePeerOnline()
@@ -161,29 +194,25 @@ make-friends-frontend/
 
 ```js
 export default defineConfig({
+  plugins: [vue()],
   server: {
     port: 5173,
-    allowedHosts: true,                      // 🔴 放行所有 Host：ngrok / Tunnel 直接用
+    allowedHosts: true,                      // 放行所有 Host：ngrok / Tunnel 直接用
     proxy: {
-      '/api': {
-        target: 'http://localhost:8080',    // 后端端口
+      '/api': { target: 'http://localhost:8080', changeOrigin: true },
+      '/ai-chat-api': {                     // AI 伙伴 → Flask AI 服务
+        target: 'http://localhost:5000',
         changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/ai-chat-api/, '')
       },
-      '/uploads': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
+      '/ws': { target: 'ws://localhost:8080', ws: true, changeOrigin: true }
+    }
   },
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
-  build: {
-    outDir: 'dist',
-    sourcemap: false,
-  },
-});
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } }
+})
 ```
+
+> 本机 5000 端口常被占用，AI 服务实际跑在 **5001**。开发时用 `npx vite --config vite.local.config.js --host 127.0.0.1` 覆盖：`vite.local.config.js` 继承 `vite.config.js`，仅把 `/ai-chat-api` 的 target 改为 `http://localhost:5001`。
 
 ---
 
